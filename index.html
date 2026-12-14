@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
@@ -117,7 +117,7 @@ h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.2px}
 </head>
 <body>
 <div class="wrap" id="app">
-  <div class="loader"><span class="ico i-mascot"></span><div class="muted">Yuklanmoqda…</div></div>
+  <div class="loader"><span class="ico i-mascot"></span><div class="muted">Loading…</div></div>
 </div>
 
 <script>
@@ -138,15 +138,15 @@ async function call(action, extra) {
 function haptic(t){ try{ tg.HapticFeedback.impactOccurred(t||'light'); }catch(e){} }
 function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function greet(){ const h=new Date().getHours(); return h<12?'Xayrli tong':h<18?'Xayrli kun':'Xayrli kech'; }
-const ERR = { auth:'Mini appni bot ichidan oching.', not_started:'Challenge hali boshlanmagan.', rest:'Bugun dam olish kuni.',
-  closed:'Test 06:00 da ochiladi.', done:'Bugungi test bajarilgan ✅', no_attempts:'Bugungi urinishlar tugadi.',
-  removed:'Siz challenge\'dan chiqarilgansiz. Adminga yozing.', no_freezes:'Bu oy muzlatish kunlari tugagan.', server:'Server xatosi, qayta urinib ko\'ring.' };
+function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
+const ERR = { auth:'Please open the mini app from the bot.', not_started:'The challenge has not started yet.', rest:'Today is a rest day.',
+  closed:'The test opens at 06:00.', done:'Today\'s test is done ✅', no_attempts:'No attempts left today.',
+  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.' };
 
 async function load() {
-  if (!tg || !tg.initData) { app.innerHTML = '<div class="card center mt"><span class="ico i-mascot" style="--s:120px"></span><h2>Telegram ichida oching</h2><p class="muted">@reportgirlsbot → Challenge tugmasi</p></div>'; return; }
+  if (!tg || !tg.initData) { app.innerHTML = '<div class="card center mt"><span class="ico i-mascot" style="--s:120px"></span><h2>Open inside Telegram</h2><p class="muted">@reportgirlsbot → Challenge button</p></div>'; return; }
   try { S = await call('state'); } catch (e) { S = { ok:false, error:'server' }; }
-  if (!S.ok) { app.innerHTML = '<div class="card center mt"><h2>😕</h2><p>'+esc(ERR[S.error]||S.error)+'</p><button class="btn" onclick="load()">Qayta urinish</button></div>'; return; }
+  if (!S.ok) { app.innerHTML = '<div class="card center mt"><h2>😕</h2><p>'+esc(ERR[S.error]||S.error)+'</p><button class="btn" onclick="load()">Try again</button></div>'; return; }
   home();
 }
 
@@ -154,29 +154,29 @@ function home() {
   const s = S.stats, t = S.task, r = S.todayResult;
   let todayHtml = '';
   if (!S.start) {
-    todayHtml = card('clock', 'Challenge tez orada', 'Siz ro\'yxatdasiz ✅ 1-kun sanasi guruhda e\'lon qilinadi.', '');
+    todayHtml = card('clock', 'Challenge starting soon', 'You are registered ✅ The Day 1 date will be announced in the group.', '');
   } else if (S.today < S.start) {
-    todayHtml = card('clock', '1-kun: ' + fmt(S.start), 'Siz ro\'yxatdasiz ✅ Tayyorlaning!', '');
+    todayHtml = card('clock', 'Day 1: ' + fmt(S.start), 'You are registered ✅ Get ready!', '');
   } else if (!S.dayNo) {
-    todayHtml = card('review', 'Yakshanba: dam olish', 'Ertaga yangi topshiriq. Dam oling! 🌿', '');
+    todayHtml = card('review', 'Sunday: rest day', 'New task tomorrow. Enjoy your rest! 🌿', '');
   } else if (S.me.status !== 'active') {
-    todayHtml = card('clock', 'Siz chiqarilgansiz', 'Qaytish uchun adminga yozing.', '');
+    todayHtml = card('clock', 'You have been removed', 'Message the admin to rejoin.', '');
   } else if (r && r.passed) {
-    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'Bajarildi! Natija: ' + r.best + '/5', '<span class="pill ok">✅ Bajarildi</span>');
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'Done! Score: ' + r.best + '/5', '<span class="pill ok">✅ Done</span>');
   } else if (S.frozenToday) {
-    todayHtml = card('freeze', 'Bugun muzlatilgan', 'Bu kun o\'tkazib yuborilgan hisoblanmaydi.', '<span class="pill">❄️ Muzlatildi</span>');
+    todayHtml = card('freeze', 'Frozen today', 'This day does not count as missed.', '<span class="pill">❄️ Frozen</span>');
   } else if (!S.open) {
-    todayHtml = card('clock', t.skillName + ': ' + t.title, 'Test ' + S.opensAt + ':00 da ochiladi.', '');
+    todayHtml = card('clock', t.skillName + ': ' + t.title, 'The test opens at ' + S.opensAt + ':00.', '');
   } else if (S.attemptsLeft <= 0) {
-    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'Urinishlar tugadi. Eng yaxshi natija: ' + (r ? r.best : 0) + '/5', '<span class="pill warn">O\'tilmadi</span>');
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'No attempts left. Best score: ' + (r ? r.best : 0) + '/5', '<span class="pill warn">Not passed</span>');
   } else {
-    todayHtml = card(t.skill, t.skillName + ': ' + t.title, '5 savol · kamida ' + S.passMark + ' to\'g\'ri · ' + S.attemptsLeft + ' urinish qoldi',
-      '<button class="btn" onclick="startQuiz()">Boshlash</button>' +
-      (s.freezesLeft > 0 ? ' <button class="btn ghost" onclick="freeze()">❄️ Muzlatish</button>' : ''));
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, '5 questions · at least ' + S.passMark + ' correct · ' + S.attemptsLeft + ' attempts left',
+      '<button class="btn" onclick="startQuiz()">Start</button>' +
+      (s.freezesLeft > 0 ? ' <button class="btn ghost" onclick="freeze()">❄️ Freeze</button>' : ''));
   }
 
   const warn = (S.start && s.missedInRow >= 1 && S.me.status === 'active' && !(r && r.passed) && !S.frozenToday)
-    ? '<div class="card mt" style="background:#FFF0F3"><b>⚠️ Siz ketma-ket ' + s.missedInRow + ' kun o\'tkazib yubordingiz.</b><div class="muted" style="font-size:13px">3 kun bo\'lsa, guruhdan chiqarilasiz. Bugun bajaring!</div></div>' : '';
+    ? '<div class="card mt" style="background:#FFF0F3"><b>⚠️ You have missed ' + s.missedInRow + ' day(s) in a row.</b><div class="muted" style="font-size:13px">At 3 days you will be removed from the group. Do today\'s task!</div></div>' : '';
 
   const maxH = 92;
   const bars = S.week.map(w => {
@@ -186,26 +186,26 @@ function home() {
   }).join('');
 
   const board = S.board.length ? S.board.map((b, i) =>
-    '<div class="row' + (b.me ? ' me' : '') + '"><div class="rank">' + (i + 1) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (siz)' : '') + '</div><div class="p">✅ ' + b.passed + ' · 🔥 ' + b.streak + '</div></div>').join('')
-    : '<p class="muted">Birinchi bo\'lib testni bajaring! 🏆</p>';
+    '<div class="row' + (b.me ? ' me' : '') + '"><div class="rank">' + (i + 1) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (you)' : '') + '</div><div class="p">✅ ' + b.passed + ' · 🔥 ' + b.streak + '</div></div>').join('')
+    : '<p class="muted">Be the first to pass the test! 🏆</p>';
 
   app.innerHTML =
     '<div style="display:flex;align-items:center;gap:10px;margin:0 4px 12px"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3KjO0S0Ad1qkhox8G2Hv1c3n3QJ/hf_20261214_113904_05788960-4f53-45e1-855f-da59468e7fe1.png" alt="" style="width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px rgba(108,84,190,.25)"><b style="font-size:17px">Girlhood Challenge</b></div>' +
     '<div class="card hero"><span class="ico i-mascot"></span><h1>' + greet() + ', ' + esc(S.me.name) + '!</h1>' +
-    '<p>' + (S.dayNo ? S.dayNo + '-kun · Girlhood Challenge' : 'Girlhood Challenge · IELTS') + '</p>' +
-    '<div><span class="pill">Dush–Shanba · 06:00–23:59</span></div></div>' +
+    '<p>' + (S.dayNo ? 'Day ' + S.dayNo + ' · Girlhood Challenge' : 'Girlhood Challenge · IELTS') + '</p>' +
+    '<div><span class="pill">Mon–Sat · 06:00–23:59</span></div></div>' +
     warn +
     '<div class="grid">' +
-      tile('t1', 'streak', 'Streak', s.streak, 'kun ketma-ket') +
-      tile('t2', 'trophy', 'Bajarilgan', s.passed, 'topshiriq') +
-      tile('t3', 'freeze', 'Muzlatish', s.freezesLeft, 'bu oy qoldi') +
-      tile('t4', 'review', 'Reyting', s.rank ? '#' + s.rank : '—', 'guruhda') +
+      tile('t1', 'streak', 'Streak', s.streak, 'days in a row') +
+      tile('t2', 'trophy', 'Completed', s.passed, 'tasks') +
+      tile('t3', 'freeze', 'Freezes', s.freezesLeft, 'left this month') +
+      tile('t4', 'review', 'Rank', s.rank ? '#' + s.rank : '—', 'in group') +
     '</div>' +
     '<div class="card">' + todayHtml + '</div>' +
-    '<div class="card mt"><h3>Bu hafta</h3><div class="chart">' + bars + '</div>' +
-      '<div class="legend"><span style="--c:#8B6CF0">o\'tdi</span><span style="--c:#FFC761">o\'tmadi</span><span style="--c:#FF8FA3">qoldirildi</span><span style="--c:#8FB6FF">muzlatildi</span></div></div>' +
+    '<div class="card mt"><h3>This week</h3><div class="chart">' + bars + '</div>' +
+      '<div class="legend"><span style="--c:#8B6CF0">passed</span><span style="--c:#FFC761">not passed</span><span style="--c:#FF8FA3">missed</span><span style="--c:#8FB6FF">frozen</span></div></div>' +
     '<div class="card mt"><h3 style="margin-bottom:6px">🏆 Top 10</h3>' + board + '</div>' +
-    '<div class="card banner"><span class="ico i-review"></span><div><b>Qoidalar</b><br><small>3/5 = o\'tdi · 2 kun = ogohlantirish · 3 kun = chiqarish · oyiga 2 muzlatish</small></div></div>';
+    '<div class="card banner"><span class="ico i-review"></span><div><b>Rules</b><br><small>3/5 = pass · 2 days = warning · 3 days = removal · 2 freezes a month</small></div></div>';
 }
 function card(icon, title, sub, actions) {
   return '<div class="today" style="margin:0"><span class="ico i-' + icon + '"></span><div class="meta"><h3>' + esc(title) + '</h3><div class="muted" style="font-size:14px;margin:4px 0 10px">' + esc(sub) + '</div>' + actions + '</div></div>';
@@ -216,16 +216,16 @@ function tile(cls, icon, lbl, val, sub) {
 function fmt(d){ const [y,m,dd]=d.split('-'); return dd+'.'+m+'.'+y; }
 
 async function freeze() {
-  const ok = await confirmBox('Bugunni muzlatasizmi? Bu oyda ' + S.stats.freezesLeft + ' ta qoldi.');
+  const ok = await confirmBox('Freeze today? You have ' + S.stats.freezesLeft + ' left this month.');
   if (!ok) return;
   const r = await call('freeze');
   if (!r.ok) return toast(ERR[r.error] || r.error);
-  haptic('medium'); toast('❄️ Bugun muzlatildi'); load();
+  haptic('medium'); toast('❄️ Today is frozen'); load();
 }
 function confirmBox(t){ return new Promise(res => { try { tg.showConfirm(t, res); } catch (e) { res(window.confirm(t)); } }); }
 
 async function startQuiz() {
-  app.innerHTML = '<div class="loader"><span class="ico i-' + S.task.skill + '"></span><div class="muted">Savollar tayyorlanmoqda…</div></div>';
+  app.innerHTML = '<div class="loader"><span class="ico i-' + S.task.skill + '"></span><div class="muted">Preparing questions…</div></div>';
   Q = await call('task');
   if (!Q.ok) { toast(ERR[Q.error] || Q.error); return load(); }
   answers = new Array(Q.questions.length).fill(null); qi = 0; renderQ();
@@ -237,18 +237,18 @@ function renderQ() {
     '<div class="card"><div class="qtop"><span class="ico i-' + Q.skill + '"></span><div><div class="pill">' + esc(Q.skillName) + '</div><h3 style="margin-top:4px">' + esc(Q.title) + '</h3></div></div>' +
     '<div class="dots">' + dots + '</div>' +
     (Q.intro ? '<div class="passage">' + esc(Q.intro) + '</div>' : '') +
-    '<div class="muted" style="font-weight:800;font-size:13px">Savol ' + (qi + 1) + '/' + Q.questions.length + '</div>' +
+    '<div class="muted" style="font-weight:800;font-size:13px">Question ' + (qi + 1) + '/' + Q.questions.length + '</div>' +
     '<div class="q">' + q.q + '</div>' +
     q.options.map((o, i) => '<button class="opt' + (answers[qi] === i ? ' sel' : '') + '" onclick="pick(' + i + ')">' + esc(o) + '</button>').join('') +
     '<div style="display:flex;gap:10px;margin-top:6px">' +
       (qi > 0 ? '<button class="btn ghost" onclick="qi--;renderQ()">←</button>' : '') +
-      '<button class="btn block" id="nx" ' + (answers[qi] == null ? 'disabled' : '') + ' onclick="next()">' + (qi === Q.questions.length - 1 ? 'Yuborish' : 'Keyingi') + '</button>' +
+      '<button class="btn block" id="nx" ' + (answers[qi] == null ? 'disabled' : '') + ' onclick="next()">' + (qi === Q.questions.length - 1 ? 'Submit' : 'Next') + '</button>' +
     '</div></div>';
 }
 function pick(i){ answers[qi] = i; haptic(); renderQ(); }
 async function next() {
   if (qi < Q.questions.length - 1) { qi++; return renderQ(); }
-  const b = $('#nx'); b.disabled = true; b.textContent = 'Tekshirilmoqda…';
+  const b = $('#nx'); b.disabled = true; b.textContent = 'Checking…';
   const r = await call('submit', { answers });
   if (!r.ok) { toast(ERR[r.error] || r.error); return load(); }
   try { tg.HapticFeedback.notificationOccurred(r.passed ? 'success' : 'error'); } catch (e) {}
@@ -264,11 +264,11 @@ function result(r) {
   app.innerHTML =
     '<div class="card center"><span class="ico i-' + (r.passed ? 'trophy' : 'streak') + '" style="--s:110px"></span>' +
     '<div class="score">' + r.score + '/' + r.total + '</div>' +
-    '<h2>' + (r.passed ? 'Zo\'r! Bugungi topshiriq bajarildi 🎉' : 'Bu safar o\'tmadi') + '</h2>' +
-    '<p class="muted">' + (r.passed ? 'Streak davom etmoqda. Ertaga ko\'rishamiz!' : (r.attemptsLeft > 0 ? 'Yana ' + r.attemptsLeft + ' ta urinish bor. Xato javoblaringizni qayta o\'ylab ko\'ring.' : 'Urinishlar tugadi. Ertaga albatta bajaring!')) + '</p>' +
-    (!r.passed && r.attemptsLeft > 0 ? '<button class="btn" onclick="startQuiz()">Qayta urinish</button> ' : '') +
-    '<button class="btn ghost" onclick="load()">Bosh sahifa</button></div>' +
-    '<div class="card mt"><h3>Javoblar tahlili</h3>' + rev + '</div>';
+    '<h2>' + (r.passed ? 'Great! Today\'s task is done 🎉' : 'Not passed this time') + '</h2>' +
+    '<p class="muted">' + (r.passed ? 'Your streak goes on. See you tomorrow!' : (r.attemptsLeft > 0 ? 'You have ' + r.attemptsLeft + ' more attempt(s). Rethink your wrong answers.' : 'No attempts left. Be sure to do it tomorrow!')) + '</p>' +
+    (!r.passed && r.attemptsLeft > 0 ? '<button class="btn" onclick="startQuiz()">Try again</button> ' : '') +
+    '<button class="btn ghost" onclick="load()">Home</button></div>' +
+    '<div class="card mt"><h3>Answer review</h3>' + rev + '</div>';
 }
 load();
 </script>
