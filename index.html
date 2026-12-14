@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Дарс қиламиз · IELTS Challenge</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ECE6FB; --card:#FBF9FF; --ink:#2E2550; --muted:#7D74A0; --brand:#8B6CF0; --brand2:#A58BFF;
+  --lav:#E8E0FF; --pink:#FFE2EA; --yel:#FFF1D2; --blu:#E2EBFF; --grn:#DFF5E7; --red:#FF8FA3;
+  --r:22px; --sh:0 10px 24px rgba(108,84,190,.14), inset 0 1px 0 rgba(255,255,255,.9);
+  --sprite:url('https://d2ol7oe51mr4n9.cloudfront.net/user_3KjO0S0Ad1qkhox8G2Hv1c3n3QJ/26fe7d67-d226-42d6-87f4-9a277234422e.webp');
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,sans-serif}
+body{padding:14px 14px calc(24px + env(safe-area-inset-bottom));min-height:100vh;
+  background:radial-gradient(120% 60% at 0% 0%,#F6F2FF 0,transparent 60%),var(--bg)}
+.wrap{max-width:520px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.2px}
+.muted{color:var(--muted)}
+.ico{display:inline-block;width:var(--s,44px);height:var(--s,44px);background-image:var(--sprite);
+  background-size:calc(var(--s,44px)*4) calc(var(--s,44px)*3);background-repeat:no-repeat;flex:none}
+.i-mascot{background-position:0 0}
+.i-vocab{background-position:calc(var(--s,44px)*-1) 0}
+.i-reading{background-position:calc(var(--s,44px)*-2) 0}
+.i-grammar{background-position:calc(var(--s,44px)*-3) 0}
+.i-listening{background-position:0 calc(var(--s,44px)*-1)}
+.i-colloc{background-position:calc(var(--s,44px)*-1) calc(var(--s,44px)*-1)}
+.i-review{background-position:calc(var(--s,44px)*-2) calc(var(--s,44px)*-1)}
+.i-streak{background-position:calc(var(--s,44px)*-3) calc(var(--s,44px)*-1)}
+.i-freeze{background-position:0 calc(var(--s,44px)*-2)}
+.i-clock{background-position:calc(var(--s,44px)*-1) calc(var(--s,44px)*-2)}
+.i-trophy{background-position:calc(var(--s,44px)*-2) calc(var(--s,44px)*-2)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#D9CCFF 0%,#EADFFF 60%,#F4EEFF 100%);
+  padding:18px 18px 18px 132px;min-height:168px;display:flex;flex-direction:column;justify-content:center}
+.hero .ico{position:absolute;left:4px;bottom:-6px;--s:132px}
+.hero h1{font-size:22px}
+.hero p{margin:4px 0 12px;font-size:14px;color:#5D5288}
+.btn{appearance:none;border:0;border-radius:999px;padding:12px 18px;font:800 15px Nunito,sans-serif;color:#fff;
+  background:linear-gradient(180deg,var(--brand2),var(--brand));box-shadow:0 6px 14px rgba(139,108,240,.35),inset 0 1px 0 rgba(255,255,255,.4);cursor:pointer}
+.btn:disabled{opacity:.5;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--brand);box-shadow:0 4px 10px rgba(139,108,240,.15)}
+.btn.block{width:100%;padding:15px}
+
+/* tiles */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.tile{border-radius:20px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px}
+.tile .ico{--s:40px}
+.tile .lbl{font-size:13px;font-weight:700;color:#5D5288}
+.tile .val{font-size:26px;font-weight:900;line-height:1}
+.tile .sub{font-size:12px;color:var(--muted)}
+.t1{background:var(--pink)} .t2{background:var(--lav)} .t3{background:var(--blu)} .t4{background:var(--yel)}
+
+/* today */
+.today{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.today .ico{--s:64px}
+.today .meta{flex:1;min-width:0}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--lav);color:var(--brand)}
+.pill.ok{background:var(--grn);color:#2D9C5A} .pill.warn{background:var(--pink);color:#D3496A}
+
+/* week chart */
+.chart{display:flex;align-items:flex-end;justify-content:space-between;height:120px;gap:8px;margin-top:12px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--muted)}
+.bar i{display:block;width:100%;max-width:34px;border-radius:12px 12px 8px 8px;background:#E6E0F7;
+  box-shadow:inset 0 -6px 10px rgba(0,0,0,.05),inset 0 2px 0 rgba(255,255,255,.7)}
+.bar .s{font-size:11px;height:14px}
+.b-passed i{background:linear-gradient(180deg,#B9A3FF,#8B6CF0)}
+.b-freeze i{background:linear-gradient(180deg,#CFE3FF,#8FB6FF)}
+.b-missed i{background:linear-gradient(180deg,#FFC3CF,#FF8FA3)}
+.b-tried i{background:linear-gradient(180deg,#FFE3A6,#FFC761)}
+.b-open i{background:repeating-linear-gradient(45deg,#E9E2FF 0 6px,#F5F1FF 6px 12px)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted);font-weight:700}
+.legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+
+/* board */
+.row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px dashed #E4DDF8}
+.row:last-child{border:0}
+.rank{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--lav);color:var(--brand)}
+.row.me{background:#F3EEFF;border-radius:14px}
+.row .n{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .p{font-size:13px;color:var(--muted);font-weight:700}
+
+/* banner */
+.banner{margin-top:14px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#B9A3FF,#8B6CF0);color:#fff}
+.banner .ico{--s:56px}
+.banner b{font-size:16px} .banner small{opacity:.9}
+
+/* quiz */
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.qtop .ico{--s:48px}
+.dots{display:flex;gap:6px;margin:6px 0 14px}
+.dots i{flex:1;height:8px;border-radius:9px;background:#E3DCF7}
+.dots i.on{background:var(--brand)}
+.passage{font-size:15px;line-height:1.55;max-height:220px;overflow:auto;background:#F6F3FF;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.q{font-size:18px;font-weight:800;line-height:1.35;margin:4px 0 14px}
+.opt{display:block;width:100%;text-align:left;border:2px solid #E6E0F7;background:#fff;border-radius:16px;padding:14px;margin:0 0 10px;
+  font:700 16px Nunito,sans-serif;color:var(--ink);cursor:pointer;transition:.15s}
+.opt.sel{border-color:var(--brand);background:#F3EEFF;box-shadow:0 4px 12px rgba(139,108,240,.18)}
+.opt.right{border-color:#5BC489;background:#ECFAF1} .opt.wrong{border-color:var(--red);background:#FFF0F3}
+.score{font-size:54px;font-weight:900;text-align:center;margin:6px 0}
+.why{font-size:13px;color:var(--muted);margin:-4px 0 12px 4px}
+.center{text-align:center}
+.mt{margin-top:14px}
+.hide{display:none!important}
+.loader{display:grid;place-items:center;height:70vh;gap:12px}
+.loader .ico{--s:120px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:9}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="loader"><span class="ico i-mascot"></span><div class="muted">Yuklanmoqda…</div></div>
+</div>
+
+<script>
+// ===== CONFIG: paste your Apps Script /exec URL =====
+const API_URL = 'PASTE_YOUR_/exec_URL_HERE';
+// ====================================================
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#ECE6FB'); tg.setBackgroundColor('#ECE6FB'); } catch (e) {} }
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const SK = { vocab:'Vocabulary', reading:'Reading', grammar:'Grammar', listening:'Listening', colloc:'Collocations', review:'Mixed review' };
+let S = null, Q = null, answers = [], qi = 0;
+
+async function call(action, extra) {
+  const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, initData: tg ? tg.initData : '' }, extra || {})) });
+  return res.json();
+}
+function haptic(t){ try{ tg.HapticFeedback.impactOccurred(t||'light'); }catch(e){} }
+function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function greet(){ const h=new Date().getHours(); return h<12?'Xayrli tong':h<18?'Xayrli kun':'Xayrli kech'; }
+const ERR = { auth:'Mini appni bot ichidan oching.', not_started:'Challenge hali boshlanmagan.', rest:'Bugun dam olish kuni.',
+  closed:'Test 06:00 da ochiladi.', done:'Bugungi test bajarilgan ✅', no_attempts:'Bugungi urinishlar tugadi.',
+  removed:'Siz challenge\'dan chiqarilgansiz. Adminga yozing.', no_freezes:'Bu oy muzlatish kunlari tugagan.', server:'Server xatosi, qayta urinib ko\'ring.' };
+
+async function load() {
+  if (!tg || !tg.initData) { app.innerHTML = '<div class="card center mt"><span class="ico i-mascot" style="--s:120px"></span><h2>Telegram ichida oching</h2><p class="muted">@reportgirlsbot → Challenge tugmasi</p></div>'; return; }
+  try { S = await call('state'); } catch (e) { S = { ok:false, error:'server' }; }
+  if (!S.ok) { app.innerHTML = '<div class="card center mt"><h2>😕</h2><p>'+esc(ERR[S.error]||S.error)+'</p><button class="btn" onclick="load()">Qayta urinish</button></div>'; return; }
+  home();
+}
+
+function home() {
+  const s = S.stats, t = S.task, r = S.todayResult;
+  let todayHtml = '';
+  if (!S.start) {
+    todayHtml = card('clock', 'Challenge tez orada', 'Siz ro\'yxatdasiz ✅ 1-kun sanasi guruhda e\'lon qilinadi.', '');
+  } else if (S.today < S.start) {
+    todayHtml = card('clock', '1-kun: ' + fmt(S.start), 'Siz ro\'yxatdasiz ✅ Tayyorlaning!', '');
+  } else if (!S.dayNo) {
+    todayHtml = card('review', 'Yakshanba: dam olish', 'Ertaga yangi topshiriq. Dam oling! 🌿', '');
+  } else if (S.me.status !== 'active') {
+    todayHtml = card('clock', 'Siz chiqarilgansiz', 'Qaytish uchun adminga yozing.', '');
+  } else if (r && r.passed) {
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'Bajarildi! Natija: ' + r.best + '/5', '<span class="pill ok">✅ Bajarildi</span>');
+  } else if (S.frozenToday) {
+    todayHtml = card('freeze', 'Bugun muzlatilgan', 'Bu kun o\'tkazib yuborilgan hisoblanmaydi.', '<span class="pill">❄️ Muzlatildi</span>');
+  } else if (!S.open) {
+    todayHtml = card('clock', t.skillName + ': ' + t.title, 'Test ' + S.opensAt + ':00 da ochiladi.', '');
+  } else if (S.attemptsLeft <= 0) {
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'Urinishlar tugadi. Eng yaxshi natija: ' + (r ? r.best : 0) + '/5', '<span class="pill warn">O\'tilmadi</span>');
+  } else {
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, '5 savol · kamida ' + S.passMark + ' to\'g\'ri · ' + S.attemptsLeft + ' urinish qoldi',
+      '<button class="btn" onclick="startQuiz()">Boshlash</button>' +
+      (s.freezesLeft > 0 ? ' <button class="btn ghost" onclick="freeze()">❄️ Muzlatish</button>' : ''));
+  }
+
+  const warn = (S.start && s.missedInRow >= 1 && S.me.status === 'active' && !(r && r.passed) && !S.frozenToday)
+    ? '<div class="card mt" style="background:#FFF0F3"><b>⚠️ Siz ketma-ket ' + s.missedInRow + ' kun o\'tkazib yubordingiz.</b><div class="muted" style="font-size:13px">3 kun bo\'lsa, guruhdan chiqarilasiz. Bugun bajaring!</div></div>' : '';
+
+  const maxH = 92;
+  const bars = S.week.map(w => {
+    const h = w.status === 'passed' || w.status === 'tried' ? Math.max(18, (w.score || 0) / 5 * maxH) :
+              w.status === 'missed' ? 14 : w.status === 'freeze' ? 40 : w.status === 'open' ? 26 : 8;
+    return '<div class="bar b-' + w.status + '"><div class="s">' + (w.score != null ? w.score : '') + '</div><i style="height:' + h + 'px"></i>' + w.label + '</div>';
+  }).join('');
+
+  const board = S.board.length ? S.board.map((b, i) =>
+    '<div class="row' + (b.me ? ' me' : '') + '"><div class="rank">' + (i + 1) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (siz)' : '') + '</div><div class="p">✅ ' + b.passed + ' · 🔥 ' + b.streak + '</div></div>').join('')
+    : '<p class="muted">Birinchi bo\'lib testni bajaring! 🏆</p>';
+
+  app.innerHTML =
+    '<div class="card hero"><span class="ico i-mascot"></span><h1>' + greet() + ', ' + esc(S.me.name) + '!</h1>' +
+    '<p>' + (S.dayNo ? S.dayNo + '-kun · Дарс қиламиз IELTS Challenge' : 'Дарс қиламиз IELTS Challenge') + '</p>' +
+    '<div><span class="pill">Dush–Shanba · 06:00–23:59</span></div></div>' +
+    warn +
+    '<div class="grid">' +
+      tile('t1', 'streak', 'Streak', s.streak, 'kun ketma-ket') +
+      tile('t2', 'trophy', 'Bajarilgan', s.passed, 'topshiriq') +
+      tile('t3', 'freeze', 'Muzlatish', s.freezesLeft, 'bu oy qoldi') +
+      tile('t4', 'review', 'Reyting', s.rank ? '#' + s.rank : '—', 'guruhda') +
+    '</div>' +
+    '<div class="card">' + todayHtml + '</div>' +
+    '<div class="card mt"><h3>Bu hafta</h3><div class="chart">' + bars + '</div>' +
+      '<div class="legend"><span style="--c:#8B6CF0">o\'tdi</span><span style="--c:#FFC761">o\'tmadi</span><span style="--c:#FF8FA3">qoldirildi</span><span style="--c:#8FB6FF">muzlatildi</span></div></div>' +
+    '<div class="card mt"><h3 style="margin-bottom:6px">🏆 Top 10</h3>' + board + '</div>' +
+    '<div class="card banner"><span class="ico i-review"></span><div><b>Qoidalar</b><br><small>3/5 = o\'tdi · 2 kun = ogohlantirish · 3 kun = chiqarish · oyiga 2 muzlatish</small></div></div>';
+}
+function card(icon, title, sub, actions) {
+  return '<div class="today" style="margin:0"><span class="ico i-' + icon + '"></span><div class="meta"><h3>' + esc(title) + '</h3><div class="muted" style="font-size:14px;margin:4px 0 10px">' + esc(sub) + '</div>' + actions + '</div></div>';
+}
+function tile(cls, icon, lbl, val, sub) {
+  return '<div class="tile ' + cls + '"><span class="ico i-' + icon + '"></span><div class="lbl">' + lbl + '</div><div class="val">' + val + '</div><div class="sub">' + sub + '</div></div>';
+}
+function fmt(d){ const [y,m,dd]=d.split('-'); return dd+'.'+m+'.'+y; }
+
+async function freeze() {
+  const ok = await confirmBox('Bugunni muzlatasizmi? Bu oyda ' + S.stats.freezesLeft + ' ta qoldi.');
+  if (!ok) return;
+  const r = await call('freeze');
+  if (!r.ok) return toast(ERR[r.error] || r.error);
+  haptic('medium'); toast('❄️ Bugun muzlatildi'); load();
+}
+function confirmBox(t){ return new Promise(res => { try { tg.showConfirm(t, res); } catch (e) { res(window.confirm(t)); } }); }
+
+async function startQuiz() {
+  app.innerHTML = '<div class="loader"><span class="ico i-' + S.task.skill + '"></span><div class="muted">Savollar tayyorlanmoqda…</div></div>';
+  Q = await call('task');
+  if (!Q.ok) { toast(ERR[Q.error] || Q.error); return load(); }
+  answers = new Array(Q.questions.length).fill(null); qi = 0; renderQ();
+}
+function renderQ() {
+  const q = Q.questions[qi];
+  const dots = Q.questions.map((_, i) => '<i class="' + (i <= qi ? 'on' : '') + '"></i>').join('');
+  app.innerHTML =
+    '<div class="card"><div class="qtop"><span class="ico i-' + Q.skill + '"></span><div><div class="pill">' + esc(Q.skillName) + '</div><h3 style="margin-top:4px">' + esc(Q.title) + '</h3></div></div>' +
+    '<div class="dots">' + dots + '</div>' +
+    (Q.intro ? '<div class="passage">' + esc(Q.intro) + '</div>' : '') +
+    '<div class="muted" style="font-weight:800;font-size:13px">Savol ' + (qi + 1) + '/' + Q.questions.length + '</div>' +
+    '<div class="q">' + q.q + '</div>' +
+    q.options.map((o, i) => '<button class="opt' + (answers[qi] === i ? ' sel' : '') + '" onclick="pick(' + i + ')">' + esc(o) + '</button>').join('') +
+    '<div style="display:flex;gap:10px;margin-top:6px">' +
+      (qi > 0 ? '<button class="btn ghost" onclick="qi--;renderQ()">←</button>' : '') +
+      '<button class="btn block" id="nx" ' + (answers[qi] == null ? 'disabled' : '') + ' onclick="next()">' + (qi === Q.questions.length - 1 ? 'Yuborish' : 'Keyingi') + '</button>' +
+    '</div></div>';
+}
+function pick(i){ answers[qi] = i; haptic(); renderQ(); }
+async function next() {
+  if (qi < Q.questions.length - 1) { qi++; return renderQ(); }
+  const b = $('#nx'); b.disabled = true; b.textContent = 'Tekshirilmoqda…';
+  const r = await call('submit', { answers });
+  if (!r.ok) { toast(ERR[r.error] || r.error); return load(); }
+  try { tg.HapticFeedback.notificationOccurred(r.passed ? 'success' : 'error'); } catch (e) {}
+  result(r);
+}
+function result(r) {
+  const rev = r.review.map((x, i) =>
+    '<div class="mt"><div style="font-weight:800">' + (i + 1) + '. ' + x.q + '</div>' +
+    (x.correct == null
+      ? '<div class="opt ' + (x.ok ? 'right' : 'wrong') + '" style="padding:10px 12px;margin:6px 0">' + (x.ok ? '✅ ' : '❌ ') + esc(x.options[x.your]) + '</div>'
+      : x.options.map((o, j) => (j === x.correct || j === x.your) ? '<div class="opt ' + (j === x.correct ? 'right' : 'wrong') + '" style="padding:10px 12px;margin:6px 0">' + (j === x.correct ? '✅ ' : '❌ ') + esc(o) + '</div>' : '').join('')) +
+    (x.why ? '<div class="why">💡 ' + esc(x.why) + '</div>' : '') + '</div>').join('');
+  app.innerHTML =
+    '<div class="card center"><span class="ico i-' + (r.passed ? 'trophy' : 'streak') + '" style="--s:110px"></span>' +
+    '<div class="score">' + r.score + '/' + r.total + '</div>' +
+    '<h2>' + (r.passed ? 'Zo\'r! Bugungi topshiriq bajarildi 🎉' : 'Bu safar o\'tmadi') + '</h2>' +
+    '<p class="muted">' + (r.passed ? 'Streak davom etmoqda. Ertaga ko\'rishamiz!' : (r.attemptsLeft > 0 ? 'Yana ' + r.attemptsLeft + ' ta urinish bor. Xato javoblaringizni qayta o\'ylab ko\'ring.' : 'Urinishlar tugadi. Ertaga albatta bajaring!')) + '</p>' +
+    (!r.passed && r.attemptsLeft > 0 ? '<button class="btn" onclick="startQuiz()">Qayta urinish</button> ' : '') +
+    '<button class="btn ghost" onclick="load()">Bosh sahifa</button></div>' +
+    '<div class="card mt"><h3>Javoblar tahlili</h3>' + rev + '</div>';
+}
+load();
+</script>
+</body>
+</html>
