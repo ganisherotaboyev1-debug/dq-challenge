@@ -150,7 +150,7 @@ async function previewScreen(day) {
   if (!r.ok) { app.innerHTML = '<div class="card center mt"><h2>😕</h2><p>' + esc(ERR[r.error] || r.error) + '</p></div>'; return; }
   const chips = Array.from({ length: 12 }, (_, i) => '<button class="btn ' + (i + 1 === day ? '' : 'ghost') + '" style="padding:6px 12px;margin:0 6px 6px 0" onclick="previewScreen(' + (i + 1) + ')">' + (i + 1) + '</button>').join('');
   const qs = r.questions.map((q, i) =>
-    '<div class="mt"><div style="font-weight:800">' + (i + 1) + '. ' + q.q + '</div>' +
+    '<div class="mt">' + (q.sec && (i === 0 || r.questions[i - 1].sec !== q.sec) ? '<div class="pill">' + esc(q.sec) + '</div>' : '') + (q.intro ? '<div class="passage mt">' + esc(q.intro) + '</div>' : '') + '<div style="font-weight:800;margin-top:8px">' + (i + 1) + '. ' + q.q + '</div>' +
     q.options.map((o, j) => '<div class="opt ' + (j === q.a ? 'right' : '') + '" style="padding:10px 12px;margin:6px 0">' + (j === q.a ? '✅ ' : '') + esc(o) + '</div>').join('') +
     (q.why ? '<div class="why">💡 ' + esc(q.why) + '</div>' : '') + '</div>').join('');
   app.innerHTML =
@@ -190,7 +190,7 @@ function home() {
   } else if (S.attemptsLeft <= 0) {
     todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'No attempts left. Best score: ' + (r ? r.best : 0) + '/5', '<span class="pill warn">Not passed</span>');
   } else {
-    todayHtml = card(t.skill, t.skillName + ': ' + t.title, '5 questions · at least ' + S.passMark + ' correct · ' + S.attemptsLeft + ' attempts left',
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, S.total + ' questions · at least ' + S.passMark + ' correct · ' + S.attemptsLeft + ' attempts left',
       (S.task.link ? '<button class="btn ghost" onclick="openLink()">🎧 Watch / listen</button> ' : '') +
       '<button class="btn" onclick="startQuiz()">Start</button>' +
       (s.freezesLeft > 0 ? ' <button class="btn ghost" onclick="freeze()">❄️ Freeze</button>' : ''));
@@ -268,13 +268,20 @@ async function startQuiz() {
   if (!Q.ok) { toast(ERR[Q.error] || Q.error); return load(); }
   answers = new Array(Q.questions.length).fill(null); qi = 0; renderQ();
 }
+function introFor(i) {
+  const q = Q.questions[i];
+  if (!q.sec) return Q.intro || '';
+  for (let k = i; k >= 0 && Q.questions[k].sec === q.sec; k--) if (Q.questions[k].intro) return Q.questions[k].intro;
+  return i === 0 ? Q.intro : '';
+}
 function renderQ() {
   const q = Q.questions[qi];
   const dots = Q.questions.map((_, i) => '<i class="' + (i <= qi ? 'on' : '') + '"></i>').join('');
   app.innerHTML =
     '<div class="card"><div class="qtop"><span class="ico i-' + Q.skill + '"></span><div><div class="pill">' + esc(Q.skillName) + '</div><h3 style="margin-top:4px">' + esc(Q.title) + '</h3></div></div>' +
     '<div class="dots">' + dots + '</div>' +
-    (Q.intro ? '<div class="passage">' + esc(Q.intro) + '</div>' : '') +
+    (q.sec ? '<div class="pill mt">' + esc(q.sec) + '</div>' : '') +
+    (introFor(qi) ? '<div class="passage mt">' + esc(introFor(qi)) + '</div>' : '') +
     '<div class="muted" style="font-weight:800;font-size:13px">Question ' + (qi + 1) + '/' + Q.questions.length + '</div>' +
     '<div class="q">' + q.q + '</div>' +
     q.options.map((o, i) => '<button class="opt' + (answers[qi] === i ? ' sel' : '') + '" onclick="pick(' + i + ')">' + esc(o) + '</button>').join('') +
