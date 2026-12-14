@@ -141,7 +141,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;',
 function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
 const ERR = { auth:'Please open the mini app from the bot.', not_started:'The challenge has not started yet.', rest:'Today is a rest day.',
   closed:'The test opens at 06:00.', done:'Today\'s test is done ✅', no_attempts:'No attempts left today.',
-  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', no_writing:'No writing task today.' };
+  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', no_writing:'No writing task today.' };
 
 function openUrl(u) { try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
 async function previewScreen(day) {
@@ -159,7 +159,7 @@ async function previewScreen(day) {
     (r.link ? '<button class="btn ghost" onclick="openUrl(\'' + r.link + '\')">🎧 Watch / listen</button>' : '') +
     (r.intro ? '<div class="passage mt">' + esc(r.intro) + '</div>' : '') +
     '<h3 class="mt">Quiz (answers shown)</h3>' + qs + '</div>' +
-    (r.writing ? '<div class="card mt"><h3>✍️ Writing · +5 points</h3><p class="muted" style="font-size:14px;margin:6px 0 0">' + esc(r.writing) + '</p><textarea rows="7" placeholder="Write here… (preview only)" style="width:100%;box-sizing:border-box;border:2px solid #E6E0F7;border-radius:14px;padding:12px;font:600 15px Nunito,sans-serif;color:var(--ink)"></textarea><div class="muted" style="font-size:13px;margin:6px 0 10px">min 30 words · not graded, you earn the points for doing it</div><button class="btn" disabled>Submit writing</button></div>' : '<div class="card mt muted">No writing task on this day yet.</div>');
+    (r.writing ? '<div class="card mt"><h3>✍️ Writing · +5 points</h3><p class="muted" style="font-size:14px;margin:6px 0 0">' + esc(r.writing) + '</p><p class="muted" style="font-size:13px">Members write by hand on paper and upload a photo (+5 points, not graded).</p><button class="btn ghost" disabled>📷 Choose / take photo</button></div>' : '<div class="card mt muted">No writing task on this day yet.</div>');
 }
 async function load() {
   const pv = new URLSearchParams(location.search).get('preview');
@@ -233,17 +233,33 @@ function openLink() { const u = S.task.link; try { tg.openLink(u); } catch (e) {
 function writeCard() {
   const w = S.writing;
   return '<div class="card mt"><h3>✍️ Writing · +5 points</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">' + esc(w.prompt) + '</p>' +
-    (w.done ? '<span class="pill ok">✅ Submitted</span>' :
-      '<textarea id="wtxt" rows="7" oninput="wcount()" placeholder="Write here…" style="width:100%;box-sizing:border-box;border:2px solid #E6E0F7;border-radius:14px;padding:12px;font:600 15px Nunito,sans-serif;color:var(--ink)"></textarea>' +
-      '<div class="muted" style="font-size:13px;margin:6px 0 10px"><span id="wc">0</span> words · min 30 · not graded, you earn the points for doing it</div>' +
-      '<button class="btn" id="wbtn" onclick="sendWriting()">Submit writing</button>') + '</div>';
+    (w.done ? '<span class="pill ok">✅ Photo submitted</span>' :
+      '<p class="muted" style="font-size:14px;margin:0 0 10px">Write it by hand on paper, then upload a clear photo of your page.</p>' +
+      '<input type="file" id="wfile" accept="image/*" onchange="wpick()" style="display:none">' +
+      '<button class="btn ghost" onclick="$(\'#wfile\').click()">📷 Choose / take photo</button>' +
+      '<img id="wprev" style="display:none;width:100%;border-radius:14px;margin-top:10px">' +
+      '<div class="muted" style="font-size:13px;margin:8px 0 10px">Not graded: you earn the points for uploading it</div>' +
+      '<button class="btn" id="wbtn" onclick="sendWriting()" disabled>Submit photo</button>') + '</div>';
 }
-function wcount() { const t = $('#wtxt').value.trim(); $('#wc').textContent = t ? t.split(/\s+/).length : 0; }
+let WIMG = '';
+function wpick() {
+  const f = $('#wfile').files[0]; if (!f) return;
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => {
+    const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    WIMG = c.toDataURL('image/jpeg', 0.72);
+    const p = $('#wprev'); p.src = WIMG; p.style.display = 'block'; $('#wbtn').disabled = false;
+    URL.revokeObjectURL(u);
+  };
+  img.src = u;
+}
 async function sendWriting() {
-  const b = $('#wbtn'), text = $('#wtxt').value; b.disabled = true;
-  const r = await call('write', { text });
-  if (!r.ok) { b.disabled = false; return toast(ERR[r.error] || r.error); }
-  haptic('medium'); toast('✅ Writing submitted +5 points'); load();
+  const b = $('#wbtn'); if (!WIMG) return; b.disabled = true; b.textContent = 'Uploading…';
+  const r = await call('write', { image: WIMG });
+  if (!r.ok) { b.disabled = false; b.textContent = 'Submit photo'; return toast(ERR[r.error] || r.error); }
+  WIMG = ''; haptic('medium'); toast('✅ Photo submitted +5 points'); load();
 }
 function card(icon, title, sub, actions) {
   return '<div class="today" style="margin:0"><span class="ico i-' + icon + '"></span><div class="meta"><h3>' + esc(title) + '</h3><div class="muted" style="font-size:14px;margin:4px 0 10px">' + esc(sub) + '</div>' + actions + '</div></div>';
