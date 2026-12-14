@@ -206,9 +206,10 @@ function home() {
     return '<div class="bar b-' + w.status + '"><div class="s">' + (w.score != null ? w.score : '') + '</div><i style="height:' + h + 'px"></i>' + w.label + '</div>';
   }).join('');
 
+  const medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
   const board = S.board.length ? S.board.map((b, i) =>
-    '<div class="row' + (b.me ? ' me' : '') + '"><div class="rank">' + (i + 1) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (you)' : '') + '</div><div class="p">✅ ' + b.passed + ' · 🔥 ' + b.streak + '</div></div>').join('')
-    : '<p class="muted">Be the first to pass the test! 🏆</p>';
+    '<div class="row' + (b.me ? ' me' : '') + '"><div class="rank">' + medal(i) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (you)' : '') + (b.bonus ? ' ⭐' : '') + '</div><div class="p"><b>' + b.points + '</b> pts · 🔥 ' + b.streak + '</div></div>').join('')
+    : '<p class="muted">No points yet. Be the first! 🏆</p>';
 
   app.innerHTML =
     '<div style="display:flex;align-items:center;gap:10px;margin:0 4px 12px"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3KjO0S0Ad1qkhox8G2Hv1c3n3QJ/hf_20261214_113904_05788960-4f53-45e1-855f-da59468e7fe1.png" alt="" style="width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px rgba(108,84,190,.25)"><b style="font-size:17px">Girlhood Challenge</b></div>' +
@@ -226,7 +227,7 @@ function home() {
     (S.writing && S.open && S.me.status === 'active' ? writeCard() : '') +
     '<div class="card mt"><h3>This week</h3><div class="chart">' + bars + '</div>' +
       '<div class="legend"><span style="--c:#8B6CF0">passed</span><span style="--c:#FFC761">not passed</span><span style="--c:#FF8FA3">missed</span><span style="--c:#8FB6FF">frozen</span></div></div>' +
-    '<div class="card mt"><h3 style="margin-bottom:6px">🏆 Top 10</h3>' + board + '</div>' +
+    '<div class="card mt"><h3 style="margin-bottom:6px">🏆 Ranking' + (S.boardTotal ? ' · ' + S.boardTotal + ' with points' : '') + '</h3>' + board + '</div>' +
     '<div class="card banner"><span class="ico i-review"></span><div><b>Rules</b><br><small>3/5 = pass · 2 days = warning · 3 days = removal · 2 freezes a month</small></div></div>';
 }
 function openLink() { const u = S.task.link; try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
