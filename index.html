@@ -193,11 +193,11 @@ function home() {
     '<div style="display:flex;align-items:center;gap:10px;margin:0 4px 12px"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3KjO0S0Ad1qkhox8G2Hv1c3n3QJ/hf_20261214_113904_05788960-4f53-45e1-855f-da59468e7fe1.png" alt="" style="width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px rgba(108,84,190,.25)"><b style="font-size:17px">Girlhood Challenge</b></div>' +
     '<div class="card hero"><span class="ico i-mascot"></span><h1>' + greet() + ', ' + esc(S.me.name) + '!</h1>' +
     '<p>' + (S.dayNo ? 'Day ' + S.dayNo + ' · Girlhood Challenge' : 'Girlhood Challenge · IELTS') + '</p>' +
-    '<div><span class="pill">Mon–Sat · 06:00–23:59</span></div></div>' +
+    '<div><span class="pill">Mon–Sat · 06:00–23:59</span>' + (s.bonus ? ' <span class="pill" style="background:#FFF3C9;color:#8A6100">⭐ Mock bonus +' + s.bonus + '</span>' : '') + '</div></div>' +
     warn +
     '<div class="grid">' +
       tile('t1', 'streak', 'Streak', s.streak, 'days in a row') +
-      tile('t2', 'trophy', 'Points', s.points, 'quiz 10 · writing 5') +
+      tile('t2', 'trophy', 'Points', s.points, s.bonus ? '⭐ incl. +' + s.bonus + ' mock bonus' : 'quiz 10 · writing 5') +
       tile('t3', 'freeze', 'Freezes', s.freezesLeft, 'left this month') +
       tile('t4', 'review', 'Rank', s.rank ? '#' + s.rank : '—', 'in group') +
     '</div>' +
