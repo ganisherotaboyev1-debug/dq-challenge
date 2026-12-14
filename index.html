@@ -141,7 +141,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;',
 function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
 const ERR = { auth:'Please open the mini app from the bot.', not_started:'The challenge has not started yet.', rest:'Today is a rest day.',
   closed:'The test opens at 06:00.', done:'Today\'s test is done ✅', no_attempts:'No attempts left today.',
-  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', no_writing:'No writing task today.' };
+  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_name:'Name must be 2 to 24 characters.',bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', no_writing:'No writing task today.' };
 
 function openUrl(u) { try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
 async function previewScreen(day) {
@@ -227,8 +227,19 @@ function home() {
     (S.writing && S.open && S.me.status === 'active' ? writeCard() : '') +
     '<div class="card mt"><h3>This week</h3><div class="chart">' + bars + '</div>' +
       '<div class="legend"><span style="--c:#8B6CF0">passed</span><span style="--c:#FFC761">not passed</span><span style="--c:#FF8FA3">missed</span><span style="--c:#8FB6FF">frozen</span></div></div>' +
-    '<div class="card mt"><h3 style="margin-bottom:6px">🏆 Ranking' + (S.boardTotal ? ' · ' + S.boardTotal + ' with points' : '') + '</h3>' + board + '</div>' +
+    '<div class="card mt"><h3 style="margin-bottom:6px">🏆 Ranking' + (S.boardTotal ? ' · ' + S.boardTotal + ' with points' : '') + '</h3>' + board + '</div>' + nameCard() +
     '<div class="card banner"><span class="ico i-review"></span><div><b>Rules</b><br><small>3/5 = pass · 2 days = warning · 3 days = removal · 2 freezes a month</small></div></div>';
+}
+function nameCard() {
+  return '<div class="card mt"><h3>🙋 Your name in the ranking</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Everyone sees this name. Use your real first name.</p>' +
+    '<input id="nm" maxlength="24" value="' + esc(S.me.name) + '" style="width:100%;box-sizing:border-box;border:2px solid #E6E0F7;border-radius:14px;padding:12px;font:700 15px Nunito,sans-serif;color:var(--ink);margin-bottom:10px">' +
+    '<button class="btn ghost" onclick="saveName()">Save name</button></div>';
+}
+async function saveName() {
+  const name = $('#nm').value;
+  const r = await call('setname', { name });
+  if (!r.ok) return toast(ERR[r.error] || r.error);
+  haptic('light'); toast('✅ Name saved'); load();
 }
 function openLink() { const u = S.task.link; try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
 function writeCard() {
