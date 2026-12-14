@@ -171,6 +171,7 @@ function home() {
     todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'No attempts left. Best score: ' + (r ? r.best : 0) + '/5', '<span class="pill warn">Not passed</span>');
   } else {
     todayHtml = card(t.skill, t.skillName + ': ' + t.title, '5 questions · at least ' + S.passMark + ' correct · ' + S.attemptsLeft + ' attempts left',
+      (S.task.link ? '<button class="btn ghost" onclick="openLink()">🎧 Watch / listen</button> ' : '') +
       '<button class="btn" onclick="startQuiz()">Start</button>' +
       (s.freezesLeft > 0 ? ' <button class="btn ghost" onclick="freeze()">❄️ Freeze</button>' : ''));
   }
@@ -208,6 +209,7 @@ function home() {
     '<div class="card mt"><h3 style="margin-bottom:6px">🏆 Top 10</h3>' + board + '</div>' +
     '<div class="card banner"><span class="ico i-review"></span><div><b>Rules</b><br><small>3/5 = pass · 2 days = warning · 3 days = removal · 2 freezes a month</small></div></div>';
 }
+function openLink() { const u = S.task.link; try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
 function writeCard() {
   const w = S.writing;
   return '<div class="card mt"><h3>✍️ Writing · +5 points</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">' + esc(w.prompt) + '</p>' +
