@@ -154,6 +154,19 @@ async function previewScreen(day) {
   Q = { skill: r.skill, skillName: r.skillName, title: r.title, intro: r.intro || '', questions: r.questions };
   answers = r.questions.map(q => q.a); qi = 0; gate = !!r.questions[0].sec; renderQ();
 }
+function pvNav() {
+  if (!PV) return '';
+  const qs = Q.questions, secs = [];
+  qs.forEach((q, i) => { if (q.sec && !secs.some(x => x.sec === q.sec)) secs.push({ sec: q.sec, i }); });
+  const b = (t, f) => '<button class="btn ghost" style="padding:6px 10px;margin:0 6px 6px 0;font-size:13px" onclick="' + f + '">' + t + '</button>';
+  let h = '<div id="pvnav" class="card" style="margin-bottom:10px;padding:10px 12px"><div class="muted" style="font-size:12px;margin-bottom:6px">👀 Preview: everything is unlocked, jump anywhere</div>';
+  secs.forEach(x => { h += b(esc(x.sec.replace(/ \(watch first\)/, '')), 'qi=' + x.i + ';gate=true;renderQ()'); const q = qs[x.i]; if (q.cards) h += b('🃏 Flashcards', 'qi=' + x.i + ';flash(0,false)'); });
+  if (!secs.length) h += b('Questions', 'qi=0;gate=false;renderQ()');
+  h += b('✍️ Writing', 'previewEnd()') + '<div style="margin-top:2px">';
+  for (let d = 1; d <= 12; d++) h += '<button class="btn ' + (d === PV.day ? '' : 'ghost') + '" style="padding:4px 9px;margin:0 4px 4px 0;font-size:12px" onclick="previewScreen(' + d + ')">' + d + '</button>';
+  return h + '</div></div>';
+}
+new MutationObserver(() => { if (PV && !document.getElementById('pvnav') && app.firstElementChild) app.insertAdjacentHTML('afterbegin', pvNav()); }).observe(app, { childList: true });
 function previewEnd() {
   const chips = Array.from({ length: 12 }, (_, i) => '<button class="btn ' + (i + 1 === PV.day ? '' : 'ghost') + '" style="padding:6px 12px;margin:0 6px 6px 0" onclick="previewScreen(' + (i + 1) + ')">' + (i + 1) + '</button>').join('');
   app.innerHTML = '<div class="card"><div class="pill">👀 Preview · Day ' + PV.day + '</div><h3 class="mt">✍️ Last step: Writing (+5 points)</h3>' +
