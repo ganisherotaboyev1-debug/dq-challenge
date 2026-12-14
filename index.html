@@ -159,7 +159,7 @@ async function previewScreen(day) {
     (r.link ? '<button class="btn ghost" onclick="openUrl(\'' + r.link + '\')">🎧 Watch / listen</button>' : '') +
     (r.intro ? '<div class="passage mt">' + esc(r.intro) + '</div>' : '') +
     '<h3 class="mt">Quiz (answers shown)</h3>' + qs + '</div>' +
-    (r.writing ? '<div class="card mt"><h3>✍️ Writing · +5 points</h3><p class="muted" style="font-size:14px;margin:6px 0 0">' + esc(r.writing) + '</p></div>' : '<div class="card mt muted">No writing task on this day yet.</div>');
+    (r.writing ? '<div class="card mt"><h3>✍️ Writing · +5 points</h3><p class="muted" style="font-size:14px;margin:6px 0 0">' + esc(r.writing) + '</p><textarea rows="7" placeholder="Write here… (preview only)" style="width:100%;box-sizing:border-box;border:2px solid #E6E0F7;border-radius:14px;padding:12px;font:600 15px Nunito,sans-serif;color:var(--ink)"></textarea><div class="muted" style="font-size:13px;margin:6px 0 10px">min 30 words · not graded, you earn the points for doing it</div><button class="btn" disabled>Submit writing</button></div>' : '<div class="card mt muted">No writing task on this day yet.</div>');
 }
 async function load() {
   const pv = new URLSearchParams(location.search).get('preview');
