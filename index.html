@@ -284,7 +284,7 @@ async function sendWriting() {
   const b = $('#wbtn'); if (!WIMG) return; b.disabled = true; b.textContent = 'Uploading…';
   const r = await call('write', { image: WIMG });
   if (!r.ok) { b.disabled = false; b.textContent = 'Submit photo'; return toast(ERR[r.error] || r.error); }
-  WIMG = ''; haptic('medium'); toast('✅ Photo submitted +5 points'); load();
+  WIMG = ''; haptic('medium'); load(); celebrate('Well done, ' + ((S && S.me && S.me.name) || '') + '! 🏆', 'All of today\'s tasks are done. +5 points for your writing. See you tomorrow!');
 }
 function card(icon, title, sub, actions) {
   return '<div class="today" style="margin:0"><span class="ico i-' + icon + '"></span><div class="meta"><h3>' + esc(title) + '</h3><div class="muted" style="font-size:14px;margin:4px 0 10px">' + esc(sub) + '</div>' + actions + '</div></div>';
@@ -363,6 +363,29 @@ async function next() {
   if (!r.ok) { toast(ERR[r.error] || r.error); return load(); }
   try { tg.HapticFeedback.notificationOccurred(r.passed ? 'success' : 'error'); } catch (e) {}
   result(r);
+  if (r.passed) celebrate('Congratulations, ' + ((S && S.me && S.me.name) || '') + '! 🎉', 'You passed the quiz (' + r.score + '/' + r.total + '). One last step: your writing.');
+}
+function celebrate(title, sub) {
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(40,25,90,.55);padding:24px';
+  ov.innerHTML = '<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><div style="position:relative;background:#fff;border-radius:26px;padding:26px 22px;text-align:center;max-width:320px;box-shadow:0 20px 50px rgba(0,0,0,.3)"><div style="font-size:54px">🎆</div><div style="font-weight:900;font-size:22px;margin:6px 0">' + esc(title) + '</div><div class="muted" style="font-size:15px;margin-bottom:14px">' + esc(sub) + '</div><button class="btn block" id="cclose">Thank you! 💜</button></div>';
+  document.body.appendChild(ov);
+  const cv = ov.querySelector('canvas'), ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#8B6CF0', '#FFC761', '#FF8FA3', '#8FB6FF', '#7ED6A5', '#fff'];
+  const P = [];
+  function burst(x, y, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 6; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 70 + Math.random() * 40, c: cols[(Math.random() * cols.length) | 0], r: 2 + Math.random() * 3 }); } }
+  let t = 0, raf;
+  (function loop() {
+    t++;
+    if (t % 18 === 1 && t < 110) burst(cv.width * (0.15 + Math.random() * 0.7), cv.height * (0.15 + Math.random() * 0.35), 55);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.vx *= 0.99; p.life--; ctx.globalAlpha = Math.max(0, p.life / 60); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); });
+    for (let i = P.length - 1; i >= 0; i--) if (P[i].life <= 0) P.splice(i, 1);
+    raf = requestAnimationFrame(loop);
+  })();
+  ov.querySelector('#cclose').onclick = () => { cancelAnimationFrame(raf); ov.remove(); };
+  try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
 }
 function result(r) {
   const rev = r.review.map((x, i) =>
