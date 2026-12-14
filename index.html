@@ -129,7 +129,7 @@ if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#ECE6FB'); tg.setBac
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const SK = { vocab:'Vocabulary', reading:'Reading', grammar:'Grammar', listening:'Listening', colloc:'Collocations', review:'Mixed review' };
-let S = null, Q = null, answers = [], qi = 0;
+let S = null, Q = null, answers = [], qi = 0, gate = false;
 
 async function call(action, extra) {
   const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, initData: tg ? tg.initData : '' }, extra || {})) });
@@ -224,7 +224,7 @@ function home() {
       tile('t4', 'review', 'Rank', s.rank ? '#' + s.rank : '—', 'in group') +
     '</div>' +
     '<div class="card">' + todayHtml + '</div>' +
-    (S.writing && S.open && S.me.status === 'active' ? writeCard() : '') +
+    (S.writing && S.open && S.me.status === 'active' ? ((S.writing.done || (r && r.passed) || S.attemptsLeft <= 0) ? writeCard() : '<div class="card mt muted">🔒 <b>✍️ Writing</b>: unlocks after you finish the quiz.</div>') : '') +
     '<div class="card mt"><h3>This week</h3><div class="chart">' + bars + '</div>' +
       '<div class="legend"><span style="--c:#8B6CF0">passed</span><span style="--c:#FFC761">not passed</span><span style="--c:#FF8FA3">missed</span><span style="--c:#8FB6FF">frozen</span></div></div>' +
     '<div class="card mt"><h3 style="margin-bottom:6px">🏆 Ranking' + (S.boardTotal ? ' · ' + S.boardTotal + ' with points' : '') + '</h3>' + board + '</div>' + nameCard() +
@@ -294,7 +294,7 @@ async function startQuiz() {
   app.innerHTML = '<div class="loader"><span class="ico i-' + S.task.skill + '"></span><div class="muted">Preparing questions…</div></div>';
   Q = await call('task');
   if (!Q.ok) { toast(ERR[Q.error] || Q.error); return load(); }
-  answers = new Array(Q.questions.length).fill(null); qi = 0; renderQ();
+  answers = new Array(Q.questions.length).fill(null); qi = 0; gate = !!Q.questions[0].sec; renderQ();
 }
 function introFor(i) {
   const q = Q.questions[i];
@@ -302,7 +302,19 @@ function introFor(i) {
   for (let k = i; k >= 0 && Q.questions[k].sec === q.sec; k--) if (Q.questions[k].intro) return Q.questions[k].intro;
   return i === 0 ? Q.intro : '';
 }
+function partList() { const o = []; Q.questions.forEach(x => { if (x.sec && o.indexOf(x.sec) < 0) o.push(x.sec); }); return o; }
+function gateScreen() {
+  const q = Q.questions[qi], ps = partList(), cur = ps.indexOf(q.sec);
+  const n = Q.questions.filter(x => x.sec === q.sec).length;
+  const steps = ps.map((p, i) => '<div class="opt" style="padding:10px 12px;margin:6px 0;' + (i === cur ? 'border-color:#8B6CF0;background:#F3EEFF' : '') + '">' + (i < cur ? '✅ ' : i === cur ? '▶️ ' : '🔒 ') + esc(p) + '</div>').join('') +
+    '<div class="opt" style="padding:10px 12px;margin:6px 0">🔒 ✍️ Writing (after the quiz)</div>';
+  app.innerHTML = '<div class="card"><div class="qtop"><span class="ico i-' + Q.skill + '"></span><div><div class="pill">Step ' + (cur + 1) + ' of ' + ps.length + '</div><h3 style="margin-top:4px">' + esc(q.sec) + '</h3></div></div>' +
+    '<p class="muted" style="font-size:14px">' + n + ' questions in this part.</p>' + steps +
+    (cur === 0 && S.task.link ? '<button class="btn ghost mt" onclick="openLink()">🎧 Watch / listen first</button> ' : '') +
+    '<button class="btn block mt" onclick="gate=false;renderQ()">Start this part</button></div>';
+}
 function renderQ() {
+  if (gate && Q.questions[qi].sec) return gateScreen();
   const q = Q.questions[qi];
   const dots = Q.questions.map((_, i) => '<i class="' + (i <= qi ? 'on' : '') + '"></i>').join('');
   app.innerHTML =
@@ -314,13 +326,13 @@ function renderQ() {
     '<div class="q">' + q.q + '</div>' +
     q.options.map((o, i) => '<button class="opt' + (answers[qi] === i ? ' sel' : '') + '" onclick="pick(' + i + ')">' + esc(o) + '</button>').join('') +
     '<div style="display:flex;gap:10px;margin-top:6px">' +
-      (qi > 0 ? '<button class="btn ghost" onclick="qi--;renderQ()">←</button>' : '') +
+      (qi > 0 ? '<button class="btn ghost" onclick="qi--;gate=false;renderQ()">←</button>' : '') +
       '<button class="btn block" id="nx" ' + (answers[qi] == null ? 'disabled' : '') + ' onclick="next()">' + (qi === Q.questions.length - 1 ? 'Submit' : 'Next') + '</button>' +
     '</div></div>';
 }
 function pick(i){ answers[qi] = i; haptic(); renderQ(); }
 async function next() {
-  if (qi < Q.questions.length - 1) { qi++; return renderQ(); }
+  if (qi < Q.questions.length - 1) { qi++; gate = !!(Q.questions[qi].sec && Q.questions[qi].sec !== Q.questions[qi - 1].sec); return renderQ(); }
   const b = $('#nx'); b.disabled = true; b.textContent = 'Checking…';
   const r = await call('submit', { answers });
   if (!r.ok) { toast(ERR[r.error] || r.error); return load(); }
