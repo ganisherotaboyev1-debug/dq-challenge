@@ -150,7 +150,7 @@ async function previewScreen(day) {
   if (!r.ok) { app.innerHTML = '<div class="card center mt"><h2>😕</h2><p>' + esc(ERR[r.error] || r.error) + '</p></div>'; return; }
   const chips = Array.from({ length: 12 }, (_, i) => '<button class="btn ' + (i + 1 === day ? '' : 'ghost') + '" style="padding:6px 12px;margin:0 6px 6px 0" onclick="previewScreen(' + (i + 1) + ')">' + (i + 1) + '</button>').join('');
   const qs = r.questions.map((q, i) =>
-    '<div class="mt">' + (q.sec && (i === 0 || r.questions[i - 1].sec !== q.sec) ? '<div class="pill">' + esc(q.sec) + '</div>' : '') + (q.intro ? '<div class="passage mt">' + esc(q.intro) + '</div>' : '') + '<div style="font-weight:800;margin-top:8px">' + (i + 1) + '. ' + q.q + '</div>' +
+    '<div class="mt">' + (q.sec && (i === 0 || r.questions[i - 1].sec !== q.sec) ? '<div class="pill">' + esc(q.sec) + '</div>' : '') + (q.intro ? '<div class="passage mt">' + esc(q.intro) + '</div>' : '') + (q.cards ? '<div class="passage mt">🃏 Flashcards:\n' + q.cards.map(c => '• ' + esc(c.f) + ' = ' + esc(c.b) + ' (' + esc(c.e) + ')').join('\n') + '</div>' : '') + '<div style="font-weight:800;margin-top:8px">' + (i + 1) + '. ' + q.q + '</div>' +
     q.options.map((o, j) => '<div class="opt ' + (j === q.a ? 'right' : '') + '" style="padding:10px 12px;margin:6px 0">' + (j === q.a ? '✅ ' : '') + esc(o) + '</div>').join('') +
     (q.why ? '<div class="why">💡 ' + esc(q.why) + '</div>' : '') + '</div>').join('');
   app.innerHTML =
@@ -311,7 +311,17 @@ function gateScreen() {
   app.innerHTML = '<div class="card"><div class="qtop"><span class="ico i-' + Q.skill + '"></span><div><div class="pill">Step ' + (cur + 1) + ' of ' + ps.length + '</div><h3 style="margin-top:4px">' + esc(q.sec) + '</h3></div></div>' +
     '<p class="muted" style="font-size:14px">' + n + ' questions in this part.</p>' + steps +
     (cur === 0 && S.task.link ? '<button class="btn ghost mt" onclick="openLink()">🎧 Watch / listen first</button> ' : '') +
-    '<button class="btn block mt" onclick="gate=false;renderQ()">Start this part</button></div>';
+    '<button class="btn block mt" onclick="' + (q.cards ? 'flash(0,false)' : 'gate=false;renderQ()') + '">' + (q.cards ? 'Study the flashcards' : 'Start this part') + '</button></div>';
+}
+function flash(i, back) {
+  const cs = Q.questions[qi].cards, c = cs[i], last = i === cs.length - 1;
+  app.innerHTML = '<div class="card center"><div class="pill">🃏 Flashcards · ' + (i + 1) + '/' + cs.length + '</div>' +
+    '<div onclick="flash(' + i + ',' + (!back) + ')" style="cursor:pointer;margin:14px 0;min-height:190px;border-radius:22px;padding:22px 18px;display:flex;flex-direction:column;justify-content:center;gap:10px;box-shadow:0 10px 24px rgba(108,84,190,.18);background:' + (back ? 'linear-gradient(135deg,#F3EEFF,#E6DDFF)' : 'linear-gradient(135deg,#8B6CF0,#B79BFF)') + ';color:' + (back ? 'var(--ink)' : '#fff') + '">' +
+      (back ? '<div style="font-weight:800;font-size:16px">' + esc(c.b) + '</div><div class="muted" style="font-size:15px;font-style:italic">' + esc(c.e) + '</div>'
+            : '<div style="font-weight:900;font-size:26px">' + esc(c.f) + '</div><div style="opacity:.85;font-size:13px">tap to flip</div>') + '</div>' +
+    '<div style="display:flex;gap:10px">' + (i > 0 ? '<button class="btn ghost" onclick="flash(' + (i - 1) + ',false)">←</button>' : '') +
+    (last ? '<button class="btn block" onclick="gate=false;renderQ()">I\'m ready: start the quiz</button>' : '<button class="btn block" onclick="flash(' + (i + 1) + ',false)">Next card</button>') + '</div>' +
+    '<p class="muted" style="font-size:13px;margin-top:10px">Tip: learn the whole phrase as one chunk, not single words.</p></div>';
 }
 function renderQ() {
   if (gate && Q.questions[qi].sec) return gateScreen();
