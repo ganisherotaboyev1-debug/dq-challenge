@@ -141,7 +141,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;',
 function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
 const ERR = { auth:'Please open the mini app from the bot.', not_started:'The challenge has not started yet.', rest:'Today is a rest day.',
   closed:'The test opens at 05:00.', done:'Today\'s test is done ✅', no_attempts:'No attempts left today.',
-  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_name:'Name must be 2 to 24 characters.',bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', no_writing:'No writing task today.' };
+  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_name:'Name must be 2 to 24 characters.',not_valid:'We could not see handwritten English text on your photo. Write it by hand on paper and take a clear photo.',bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', no_writing:'No writing task today.' };
 
 function openUrl(u) { try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
 async function previewScreen(day) {
