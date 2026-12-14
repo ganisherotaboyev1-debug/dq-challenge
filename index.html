@@ -140,7 +140,7 @@ function toast(t){ const d=document.createElement('div'); d.className='toast'; d
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
 const ERR = { auth:'Please open the mini app from the bot.', not_started:'The challenge has not started yet.', rest:'Today is a rest day.',
-  closed:'The test opens at 06:00.', done:'Today\'s test is done ✅', no_attempts:'No attempts left today.',
+  closed:'The test opens at 05:00.', done:'Today\'s test is done ✅', no_attempts:'No attempts left today.',
   removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_name:'Name must be 2 to 24 characters.',bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', no_writing:'No writing task today.' };
 
 function openUrl(u) { try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
@@ -215,7 +215,7 @@ function home() {
     '<div style="display:flex;align-items:center;gap:10px;margin:0 4px 12px"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3KjO0S0Ad1qkhox8G2Hv1c3n3QJ/hf_20261214_113904_05788960-4f53-45e1-855f-da59468e7fe1.png" alt="" style="width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px rgba(108,84,190,.25)"><b style="font-size:17px">Girlhood Challenge</b></div>' +
     '<div class="card hero"><span class="ico i-mascot"></span><h1>' + greet() + ', ' + esc(S.me.name) + '!</h1>' +
     '<p>' + (S.dayNo ? 'Day ' + S.dayNo + ' · Girlhood Challenge' : 'Girlhood Challenge · IELTS') + '</p>' +
-    '<div><span class="pill">Mon–Sat · 06:00–23:59</span>' + (s.bonus ? ' <span class="pill" style="background:#FFF3C9;color:#8A6100">⭐ Mock bonus +' + s.bonus + '</span>' : '') + '</div></div>' +
+    '<div><span class="pill">Mon–Sat · 05:00–23:59</span>' + (s.bonus ? ' <span class="pill" style="background:#FFF3C9;color:#8A6100">⭐ Mock bonus +' + s.bonus + '</span>' : '') + '</div></div>' +
     warn +
     '<div class="grid">' +
       tile('t1', 'streak', 'Streak', s.streak, 'days in a row') +
