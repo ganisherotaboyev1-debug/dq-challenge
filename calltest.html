@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Call test</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#F3EEFF;color:#2B2358;margin:0;padding:18px}
+.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(108,84,190,.12)}
+h1{font-size:20px;margin:0 0 6px}
+button{border:0;border-radius:16px;padding:14px 20px;font-size:16px;font-weight:700;background:#8B6CF0;color:#fff;width:100%;margin-top:10px}
+button.g{background:#EDE7FF;color:#6C54BE}
+#st{font-size:18px;font-weight:700;margin:8px 0}
+#tm{font-size:34px;font-weight:800}
+pre{font-size:12px;white-space:pre-wrap;background:#F7F4FF;border-radius:12px;padding:10px;max-height:240px;overflow:auto}
+.muted{color:#7A72A8;font-size:14px}
+</style></head><body>
+<div class="card">
+<h1>🎤 Voice call test</h1>
+<p class="muted">Test only. Two people open this with the same room code, tap Start, and allow the microphone.</p>
+<div id="st">Ready</div>
+<div id="tm">00:00</div>
+<button id="go" onclick="start()">Start call</button>
+<button class="g" id="mute" onclick="mute()" style="display:none">🔇 Mute</button>
+<button class="g" id="end" onclick="endCall()" style="display:none">End</button>
+</div>
+<div class="card"><b>Diagnostics</b> <span class="muted">(send a screenshot of this)</span><pre id="log"></pre></div>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp; try { tg.ready(); tg.expand(); } catch (e) {}
+const Q = new URLSearchParams(location.search);
+const room = (Q.get('room') || 'test').replace(/[^a-z0-9]/gi, '').slice(0, 20) || 'test';
+const base = 'dqct-' + room + '-';
+const logEl = document.getElementById('log'), stEl = document.getElementById('st');
+let peer, call, stream, t0, tick, role = '', muted = false;
+function log(s) { logEl.textContent += new Date().toTimeString().slice(0, 8) + ' ' + s + '\n'; logEl.scrollTop = 1e9; }
+function st(s) { stEl.textContent = s; log('STATUS ' + s); }
+log('room=' + room + ' | ' + navigator.userAgent.slice(0, 90) + ' | tg=' + (tg ? (tg.platform || '?') + ' v' + (tg.version || '?') : 'no'));
+
+async function start() {
+  document.getElementById('go').style.display = 'none';
+  st('Asking for the microphone…');
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { st('❌ No microphone access'); log('getUserMedia: ' + e.name + ' ' + e.message); document.getElementById('go').style.display = ''; document.getElementById('go').textContent = 'Try again'; return; }
+  log('mic ok, tracks=' + stream.getAudioTracks().length);
+  const opt = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] }, debug: 0 };
+  if (Q.get('ph')) { opt.host = Q.get('ph'); opt.port = +Q.get('pp') || 9000; opt.path = '/'; opt.secure = Q.get('ps') === '1'; }
+  tryRole('a', opt);
+}
+function tryRole(r, opt) {
+  role = r; st('Connecting to the server (' + r + ')…');
+  peer = new Peer(base + r, opt);
+  peer.on('open', id => {
+    log('peer open ' + id);
+    if (r === 'a') { st('⏳ Waiting for your partner…'); peer.on('call', c => { log('incoming call'); c.answer(stream); setup(c); }); }
+    else { st('Calling your partner…'); setup(peer.call(base + 'a', stream)); }
+  });
+  peer.on('error', e => {
+    log('peer error: ' + e.type);
+    if (e.type === 'unavailable-id' && r === 'a') { peer.destroy(); tryRole('b', opt); }
+    else if (e.type === 'peer-unavailable') { st('Partner is not there yet. Retrying…'); setTimeout(() => { if (call && call.open) return; setup(peer.call(base + 'a', stream)); }, 3000); }
+    else st('❌ Error: ' + e.type);
+  });
+}
+function setup(c) {
+  call = c;
+  c.on('stream', rs => {
+    log('remote stream');
+    const a = new Audio(); a.srcObject = rs; a.autoplay = true; a.playsInline = true; document.body.appendChild(a);
+    a.play().catch(e => log('play blocked: ' + e.name));
+    connected(); watchIce(c.peerConnection);
+  });
+  c.on('close', () => { st('Call ended'); stop(); });
+  c.on('error', e => { st('❌ Call error'); log('call error ' + e); });
+  try { c.peerConnection.oniceconnectionstatechange = () => log('ice=' + c.peerConnection.iceConnectionState); } catch (e) {}
+}
+function connected() {
+  if (t0) return; t0 = Date.now(); st('✅ Connected, speak!');
+  document.getElementById('mute').style.display = ''; document.getElementById('end').style.display = '';
+  tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); document.getElementById('tm').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 500);
+}
+async function watchIce(pc) {
+  setTimeout(async () => {
+    try {
+      const rep = await pc.getStats(); let pair, loc = {}, rem = {};
+      rep.forEach(x => { if (x.type === 'transport' && x.selectedCandidatePairId) pair = rep.get(x.selectedCandidatePairId); });
+      if (!pair) rep.forEach(x => { if (x.type === 'candidate-pair' && x.state === 'succeeded' && x.nominated) pair = x; });
+      if (pair) { loc = rep.get(pair.localCandidateId) || {}; rem = rep.get(pair.remoteCandidateId) || {}; }
+      log('PATH local=' + loc.candidateType + ' remote=' + rem.candidateType + ' (host/srflx = direct, relay = TURN)');
+      let rx = 0; rep.forEach(x => { if (x.type === 'inbound-rtp' && x.kind === 'audio') rx = x.bytesReceived; }); log('audio bytes received=' + rx);
+    } catch (e) { log('stats err ' + e); }
+  }, 4000);
+}
+function mute() { muted = !muted; stream.getAudioTracks().forEach(t => t.enabled = !muted); document.getElementById('mute').textContent = muted ? '🎙 Unmute' : '🔇 Mute'; }
+function endCall() { try { call && call.close(); } catch (e) {} st('Call ended'); stop(); }
+function stop() { clearInterval(tick); try { stream && stream.getTracks().forEach(t => t.stop()); peer && peer.destroy(); } catch (e) {} }
+</script></body></html>
