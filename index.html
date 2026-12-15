@@ -318,8 +318,10 @@ const P1 = [["Home (accommodation)", ["Do you live in a house or an apartment?",
 let SP = {};
 const SPQ = new URLSearchParams(location.search);
 function speakCard() {
-  if (!S.speak) return '';
-  return '<div class="card mt"><h3>🎤 Speaking practice · +5 points</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Practice IELTS Speaking in a live voice call with another member (5+ minutes = +5 points, once a day), or record yourself alone (1+ minute = +5 points, once a day). Recordings are sent to you in the bot; only you and the admin can hear them.</p>' +
+  if (!S.speak && !S.soloReq) return '';
+  const req = S.soloReq ? '<div style="margin:8px 0;padding:10px 12px;border-radius:12px;font-size:14px;background:' + (S.soloDone ? '#E4F7EA;color:#1D6B3A' : '#FFF3C9;color:#8A6100') + '">' + (S.soloDone ? '✅ Today\'s required solo speaking is done.' : '⚠️ <b>Required today:</b> record yourself speaking for 1+ minute (solo). A day counts only after the quiz AND the solo recording.') + '</div>' : '';
+  if (!S.speak) return '<div class="card mt"><h3>🎙 Solo speaking</h3>' + req + '<button class="btn" onclick="soloStart()">🎙 Record my speaking (solo)</button></div>';
+  return '<div class="card mt"><h3>🎤 Speaking practice · +5 points</h3>' + req + '<p class="muted" style="font-size:14px;margin:6px 0 10px">Practice IELTS Speaking in a live voice call with another member (5+ minutes = +5 points, once a day), or record yourself alone (1+ minute = +5 points, once a day). Recordings are sent to you in the bot; only you and the admin can hear them.</p>' +
     '<button class="btn" onclick="speakStart()">🎤 Find a partner</button>' +
     '<button class="btn ghost" style="margin-top:8px" onclick="soloStart()">🎙 Record my speaking (solo)</button>' +
     (S.admin ? '<button class="btn ghost" style="margin-top:8px" onclick="speakDemo()">👀 Demo of the call screen (admin)</button>' : '') + '</div>';
