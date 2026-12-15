@@ -143,7 +143,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;',
 function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
 const ERR = { auth:'Please open the mini app from the bot.', not_started:'The challenge has not started yet.', rest:'Today is a rest day.',
   closed:'The test opens at 05:00.', done:'Today\'s test is done ✅', no_attempts:'No attempts left today.',
-  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_name:'Name must be 2 to 24 characters.',speak_closed:'Speaking is not open yet.',not_valid:'We could not see handwritten English text on your photo. Write it by hand on paper and take a clear photo.',bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', no_writing:'No writing task today.' };
+  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_name:'Name must be 2 to 24 characters.',bad_audio:'Could not read the recording.',speak_closed:'Speaking is not open yet.',not_valid:'We could not see handwritten English text on your photo. Write it by hand on paper and take a clear photo.',bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', no_writing:'No writing task today.' };
 
 function openUrl(u) { try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
 let PV = null;
@@ -318,9 +318,10 @@ let SP = {};
 const SPQ = new URLSearchParams(location.search);
 function speakCard() {
   if (!S.speak) return '';
-  return '<div class="card mt"><h3>🎤 Speaking partner · +5 points</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Practice IELTS Speaking with another member in a live voice call. Talk for 5+ minutes to earn +5 points (once a day). Optional.</p>' +
+  return '<div class="card mt"><h3>🎤 Speaking practice · +5 points</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Practice IELTS Speaking in a live voice call with another member (5+ minutes = +5 points, once a day), or record yourself alone. Recordings are sent to you in the bot; only you and the admin can hear them.</p>' +
     '<button class="btn" onclick="speakStart()">🎤 Find a partner</button>' +
-    '<button class="btn ghost" style="margin-top:8px" onclick="speakDemo()">👀 Demo of the call screen</button></div>';
+    '<button class="btn ghost" style="margin-top:8px" onclick="soloStart()">🎙 Record my speaking (solo)</button>' +
+    (S.admin ? '<button class="btn ghost" style="margin-top:8px" onclick="speakDemo()">👀 Demo of the call screen (admin)</button>' : '') + '</div>';
 }
 function cueFor(room) { let n = 0; for (let i = 0; i < room.length; i++) n = (n * 31 + room.charCodeAt(i)) >>> 0; return CUES[n % CUES.length]; }
 function speakStop(full) {
@@ -352,14 +353,76 @@ async function speakCancel() { clearInterval(SP.poll); if (SP.id) call('speakcan
 function speakMatched(r) { haptic('medium'); speakCall({ room: r.room, role: r.role, partner: r.partner, demo: false }); }
 function speakDemo() { speakStop(); SP = { gen: Date.now() }; speakCall({ room: 'dqspdemo0001', role: 'a', partner: 'Demo partner', demo: true }); }
 
+
+/* ===== recording ===== */
+function recMime() { const c = ['audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm', 'audio/mp4']; try { return c.find(t => MediaRecorder.isTypeSupported(t)) || ''; } catch (e) { return ''; } }
+function recStart(stream) {
+  try {
+    const mime = recMime(), mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+    const r = { mr, chunks: [], t0: Date.now(), mime: mr.mimeType || mime || 'audio/webm' };
+    mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
+    mr.start(2000); return r;
+  } catch (e) { return null; }
+}
+function recStop(r) {
+  return new Promise(res => {
+    if (!r || r.mr.state === 'inactive') return res(r && r.chunks.length ? new Blob(r.chunks, { type: r.mime }) : null);
+    r.mr.onstop = () => res(r.chunks.length ? new Blob(r.chunks, { type: r.mime }) : null);
+    try { r.mr.stop(); } catch (e) { res(null); }
+  });
+}
+function blobToDataURL(b) { return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); }); }
+async function recUpload(blob, secs, topic, kind, room) {
+  if (!blob || blob.size < 2000) return { ok:false, error:'empty' };
+  const du = await blobToDataURL(blob);
+  return call('speakrec', { audio: du, seconds: secs, topic, kind, room: room || '' });
+}
+
+/* ===== solo ===== */
+let SO = {};
+function soloStop() { clearInterval(SO.tick); try { SO.stream && SO.stream.getTracks().forEach(t => t.stop()); } catch (e) {} SO.stream = null; }
+function soloStart() {
+  soloStop(); speakStop(); SO = { cue: CUES[Math.floor(Math.random() * CUES.length)] };
+  const cue = SO.cue;
+  app.innerHTML = '<div class="card center mt"><div style="font-weight:800">🎙 Record my speaking</div><p class="muted" style="font-size:13px;margin:6px 0">Speak for 1-2 minutes about the topic below. Your recording will be sent to you in the bot. Only you and the admin can hear it.</p>' +
+    '<div id="sost" style="font-weight:800;margin:8px 0">Ready</div><div id="sotm" style="font-size:40px;font-weight:800">00:00</div>' +
+    '<button class="btn" id="sorec" style="margin-top:10px" onclick="soloRec()">🔴 Start recording</button>' +
+    '<button class="btn ghost" style="margin-top:8px" onclick="soloBack()">← Back</button></div>' +
+    '<div class="card mt"><b>Part 2 · ' + esc(cue[0]) + '</b><p class="muted" style="margin:6px 0">You should say:</p><ul style="margin:0 0 6px 18px;padding:0">' + cue[1].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+    '<div class="card mt"><b>Part 3 · Discussion (optional)</b><ol style="margin:8px 0 0 18px;padding:0">' + cue[2].map(x => '<li style="margin-bottom:6px">' + esc(x) + '</li>').join('') + '</ol></div>';
+}
+function soloBack() { soloStop(); load(); }
+async function soloRec() {
+  const b = $('#sorec');
+  if (SO.rec) return soloFinish();
+  try { SO.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { $('#sost').textContent = '❌ Microphone is blocked. Allow it in your phone settings and try again.'; return; }
+  SO.rec = recStart(SO.stream);
+  if (!SO.rec) { $('#sost').textContent = '❌ Recording is not supported on this device.'; soloStop(); return; }
+  SO.t0 = Date.now(); $('#sost').textContent = '🔴 Recording…'; b.textContent = '⏹ Stop and send';
+  SO.tick = setInterval(() => { const s = Math.floor((Date.now() - SO.t0) / 1000); $('#sotm').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); if (s >= 300) soloFinish(); }, 500);
+}
+async function soloFinish() {
+  if (SO.sending) return; SO.sending = true;
+  const secs = Math.floor((Date.now() - SO.t0) / 1000); clearInterval(SO.tick);
+  const b = $('#sorec'); if (b) { b.disabled = true; b.textContent = 'Sending…'; }
+  const blob = await recStop(SO.rec); soloStop();
+  if (secs < 5 || !blob) { $('#sost').textContent = 'Too short. Try again.'; SO = { cue: SO.cue }; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } return; }
+  let r; try { r = await recUpload(blob, secs, SO.cue[0], 'solo'); } catch (e) { r = { ok:false }; }
+  if (r && r.ok) { haptic('medium'); toast('✅ Sent to you in the bot'); celebrate('Recorded! 🎙', 'Your recording was sent to you in the bot, ' + ((S && S.me && S.me.name) || '') + '.'); load(); }
+  else { $('#sost').textContent = '❌ Could not send the recording. Try again.'; SO = { cue: SO.cue }; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } }
+}
+
 function loadPeerJs() {
   return new Promise((res, rej) => { if (window.Peer) return res(); const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = res; s.onerror = () => rej(new Error('peerjs')); document.head.appendChild(s); });
 }
 function spStatus(t) { const e = $('#spst'); if (e) e.textContent = t; }
 async function speakCall(info) {
   const cue = cueFor(info.room);
-  app.innerHTML = '<div class="card center mt"><h3>' + (info.demo ? '👀 Demo · ' : '') + '🎤 Speaking with ' + esc(info.partner || 'your partner') + '</h3><div id="spst" style="font-weight:800;margin:8px 0">Asking for the microphone…</div>' +
-    '<div id="sptm" style="font-size:40px;font-weight:800">00:00</div><div class="muted" id="spgoal" style="font-size:13px">Talk for 5 minutes to earn +5 points</div>' +
+  const tile = (n, lbl) => '<div style="flex:1;min-width:0"><div style="width:56px;height:56px;border-radius:50%;margin:0 auto 6px;background:linear-gradient(135deg,#B9A3FF,#8B6CF0);color:#fff;font:800 24px Nunito,sans-serif;display:flex;align-items:center;justify-content:center">' + esc(String(n || '?').trim().charAt(0).toUpperCase()) + '</div><div style="font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n || 'Partner') + '</div><div class="muted" style="font-size:12px">' + lbl + '</div></div>';
+  const myName = (S && S.me && S.me.name) || 'You';
+  app.innerHTML = '<div class="card center mt"><div style="font-weight:800;margin-bottom:10px">' + (info.demo ? '👀 Demo · ' : '') + '🎤 Speaking practice</div><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">' + tile(myName, 'You') + '<div style="font-size:22px">🎙️</div>' + tile(info.partner || 'Partner', 'Partner') + '</div><div id="spst" style="font-weight:800;margin:8px 0">Asking for the microphone…</div>' +
+    '<div id="sptm" style="font-size:40px;font-weight:800">00:00</div><div class="muted" id="spgoal" style="font-size:13px">Talk for 5 minutes to earn +5 points</div><div class="muted" style="font-size:12px;margin-top:4px">🔴 Your own voice is recorded and sent to you in the bot. Only you and the admin can hear it.</div>' +
     '<button class="btn ghost" id="spmute" style="margin-top:12px;display:none" onclick="speakMute()">🔇 Mute</button>' +
     '<button class="btn" style="margin-top:8px;background:#FF8FA3" onclick="speakEnd()">End call</button></div>' +
     '<div class="card mt"><b>Part 2 · ' + esc(cue[0]) + '</b><p class="muted" style="margin:6px 0">You should say:</p><ul style="margin:0 0 6px 18px;padding:0">' + cue[1].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
@@ -388,6 +451,7 @@ async function speakCall(info) {
 }
 function speakTimer() {
   if (SP.t0) return; SP.t0 = Date.now();
+  if (SP.stream && !SP.rec) SP.rec = recStart(SP.stream);
   SP.tick = setInterval(() => {
     const s = Math.floor((Date.now() - SP.t0) / 1000), el = $('#sptm'); if (el) el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     if (s >= 300 && !SP.reported && SP.room && SP.room.indexOf('demo') < 0) { SP.reported = true; call('speakdone', { room: SP.room, seconds: s }).then(r => { if (r && r.points) { celebrate('+5 points! 🎤', 'Great speaking practice, ' + ((S && S.me && S.me.name) || '') + '!'); } }); }
@@ -395,10 +459,13 @@ function speakTimer() {
 }
 function speakMute() { SP.muted = !SP.muted; SP.stream.getAudioTracks().forEach(t => t.enabled = !SP.muted); $('#spmute').textContent = SP.muted ? '🎙 Unmute' : '🔇 Mute'; }
 async function speakEnd() {
-  const s = SP.t0 ? Math.floor((Date.now() - SP.t0) / 1000) : 0, room = SP.room;
+  const s = SP.t0 ? Math.floor((Date.now() - SP.t0) / 1000) : 0, room = SP.room, rec = SP.rec, cue = room ? cueFor(room) : null, demo = room && room.indexOf('demo') >= 0;
   clearInterval(SP.redial);
-  if (room && room.indexOf('demo') < 0 && s >= 60 && !SP.reported) { try { const r = await call('speakdone', { room, seconds: s }); if (r && r.points) toast('⭐ +5 points'); } catch (e) {} }
-  speakStop(); SP = {}; load();
+  const blob = rec ? await recStop(rec) : null;
+  if (room && !demo && s >= 60 && !SP.reported) { try { const r = await call('speakdone', { room, seconds: s }); if (r && r.points) toast('⭐ +5 points'); } catch (e) {} }
+  speakStop(); SP = {};
+  if (blob && s >= 20) { toast('Sending your recording to the bot…'); try { await recUpload(blob, s, cue ? cue[0] : '', 'call', demo ? '' : room); } catch (e) {} }
+  load();
 }
 function card(icon, title, sub, actions) {
   return '<div class="today" style="margin:0"><span class="ico i-' + icon + '"></span><div class="meta"><h3>' + esc(title) + '</h3><div class="muted" style="font-size:14px;margin:4px 0 10px">' + esc(sub) + '</div>' + actions + '</div></div>';
