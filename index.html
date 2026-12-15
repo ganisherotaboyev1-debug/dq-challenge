@@ -427,7 +427,7 @@ async function speakCall(info) {
   const cue = cueFor(info.room);
   const tile = (n, lbl) => '<div style="flex:1;min-width:0"><div style="width:56px;height:56px;border-radius:50%;margin:0 auto 6px;background:linear-gradient(135deg,#B9A3FF,#8B6CF0);color:#fff;font:800 24px Nunito,sans-serif;display:flex;align-items:center;justify-content:center">' + esc(String(n || '?').trim().charAt(0).toUpperCase()) + '</div><div style="font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n || 'Partner') + '</div><div class="muted" style="font-size:12px">' + lbl + '</div></div>';
   const myName = (S && S.me && S.me.name) || 'You';
-  app.innerHTML = '<div class="card center mt"><div style="font-weight:800;margin-bottom:10px">' + (info.demo ? '👀 Demo · ' : '') + '🎤 Speaking practice</div><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">' + tile(myName, 'You') + '<div style="font-size:22px">🎙️</div>' + tile(info.partner || 'Partner', 'Partner') + '</div><div id="spst" style="font-weight:800;margin:8px 0">Asking for the microphone…</div>' +
+  app.innerHTML = '<div class="card center mt"><div style="font-weight:800;margin-bottom:10px">' + (info.demo ? '👀 Demo · ' : '') + '🎤 Speaking practice</div><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">' + tile(myName, 'You') + '<div style="font-size:22px">🎙️</div>' + tile(info.partner || 'Partner', 'Partner') + '</div><div id="spst" style="font-weight:800;margin:8px 0">Asking for the microphone…</div><div id="spdiag" class="muted" style="font-size:12px"></div>' +
     '<div id="sptm" style="font-size:40px;font-weight:800">00:00</div><div class="muted" id="spgoal" style="font-size:13px">Talk for 5 minutes to earn +5 points</div><div class="muted" style="font-size:12px;margin-top:4px">🔴 Your own voice is recorded and sent to you in the bot. Only you and the admin can hear it.</div>' +
     '<button class="btn ghost" id="spmute" style="margin-top:12px;display:none" onclick="speakMute()">🔇 Mute</button>' +
     '<button class="btn" style="margin-top:8px;background:#FF8FA3" onclick="speakEnd()">End call</button></div>' +
@@ -440,20 +440,23 @@ async function speakCall(info) {
   if (info.demo) { spStatus('✅ Microphone works. (Demo: no partner)'); speakTimer(); return; }
   spStatus('Connecting…');
   try { await loadPeerJs(); } catch (e) { return spStatus('❌ Could not load the call library. Check your internet.'); }
-  const opt = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] } };
+  const opt = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }, { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }] } };
   if (SPQ.get('ph')) { opt.host = SPQ.get('ph'); opt.port = +SPQ.get('pp') || 9000; opt.path = '/'; opt.secure = SPQ.get('ps') === '1'; }
   const me = info.room + '-' + info.role, other = info.room + '-' + (info.role === 'a' ? 'b' : 'a');
   SP.peer = new Peer(me, opt);
   const attach = c => {
     SP.call = c;
+    try { const pc = c.peerConnection; if (pc) pc.addEventListener('iceconnectionstatechange', () => { const dg = $('#spdiag'); if (dg) dg.textContent = 'Network: ' + pc.iceConnectionState; }); } catch (e) {}
     c.on('stream', rs => { const a = new Audio(); a.srcObject = rs; a.autoplay = true; a.playsInline = true; document.body.appendChild(a); a.play().catch(() => {}); spStatus('✅ Connected. Speak!'); const m = $('#spmute'); if (m) m.style.display = ''; speakTimer(); });
     c.on('close', () => { spStatus('Call ended'); });
   };
   SP.peer.on('open', () => {
+    spStatus('Connecting… waiting for your partner'); { const dg = $('#spdiag'); if (dg) dg.textContent = 'Server: connected'; }
+    setTimeout(() => { if (!SP.t0 && $('#spdiag')) $('#spdiag').textContent += ' · still connecting. Ask your partner to keep the app open, or tap End call and try again.'; }, 25000);
     if (info.role === 'a') SP.peer.on('call', c => { c.answer(SP.stream); attach(c); });
     else { const dial = () => { if (SP.t0 || !SP.peer) return; attach(SP.peer.call(other, SP.stream)); }; dial(); SP.redial = setInterval(() => { if (SP.t0 || !SP.peer) return clearInterval(SP.redial); dial(); }, 4000); }
   });
-  SP.peer.on('error', e => { if (e.type === 'peer-unavailable') return; spStatus('❌ Connection problem: ' + e.type); });
+  SP.peer.on('error', e => { if (e.type === 'peer-unavailable') return; { spStatus('❌ Connection problem: ' + e.type); const dg = $('#spdiag'); if (dg) dg.textContent = 'Error: ' + e.type + (e.message ? ' · ' + String(e.message).slice(0, 80) : ''); } });
   SP.room = info.room;
 }
 function speakTimer() {
