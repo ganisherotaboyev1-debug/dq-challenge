@@ -170,7 +170,7 @@ new MutationObserver(() => { if (PV && !document.getElementById('pvnav') && app.
 function previewEnd() {
   const chips = Array.from({ length: 12 }, (_, i) => '<button class="btn ' + (i + 1 === PV.day ? '' : 'ghost') + '" style="padding:6px 12px;margin:0 6px 6px 0" onclick="previewScreen(' + (i + 1) + ')">' + (i + 1) + '</button>').join('');
   app.innerHTML = '<div class="card"><div class="pill">👀 Preview · Day ' + PV.day + '</div><h3 class="mt">✍️ Last step: Writing (+5 points)</h3>' +
-    (PV.writing ? '<p class="muted" style="font-size:14px">' + esc(PV.writing) + '</p><p class="muted" style="font-size:13px">Members write by hand on paper and upload a photo.</p><button class="btn ghost" disabled>📷 Choose / take photo</button>' : '<p class="muted">No writing task on this day yet.</p>') +
+    (PV.writing ? '<p class="muted" style="font-size:14px">' + esc(PV.writing) + '</p><p class="muted" style="font-size:13px">Members write by hand on paper and upload up to 5 photos in one submission (one-time).</p><button class="btn ghost" disabled>📷 Add photo (up to 5)</button>' : '<p class="muted">No writing task on this day yet.</p>') +
     '<button class="btn block mt" onclick="celebrate(\'Congratulations, \' + ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || \'Student\') + \'! 🎉\', \'Preview of the celebration members see.\')">🎆 Test the celebration</button>' +
     '<button class="btn ghost block mt" onclick="previewScreen(' + PV.day + ')">↺ Restart this day</button></div>' +
     '<div class="card mt"><div class="muted" style="font-size:13px">Other days:</div><div class="mt">' + chips + '</div></div>';
