@@ -259,33 +259,42 @@ function openLink() { const u = S.task.link; try { tg.openLink(u); } catch (e) {
 function writeCard() {
   const w = S.writing;
   return '<div class="card mt"><h3>✍️ Writing · +5 points</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">' + esc(w.prompt) + '</p>' +
-    (w.done ? '<span class="pill ok">✅ Photo submitted</span>' :
-      '<p class="muted" style="font-size:14px;margin:0 0 10px">Write it by hand on paper, then upload a clear photo of your page.</p>' +
+    (w.done ? '<span class="pill ok">✅ Photos submitted</span>' :
+      '<p class="muted" style="font-size:14px;margin:0 0 10px">Write it by hand on paper, then upload clear photos of your pages. You can add up to 5 photos, and you submit only once.</p>' +
       '<input type="file" id="wfile" accept="image/*" onchange="wpick()" style="display:none">' +
-      '<button class="btn ghost" onclick="$(\'#wfile\').click()">📷 Choose / take photo</button>' +
-      '<img id="wprev" style="display:none;width:100%;border-radius:14px;margin-top:10px">' +
-      '<div class="muted" style="font-size:13px;margin:8px 0 10px">Not graded: you earn the points for uploading it</div>' +
-      '<button class="btn" id="wbtn" onclick="sendWriting()" disabled>Submit photo</button>') + '</div>';
+      '<div id="wthumbs"></div>' +
+      '<button class="btn ghost" id="wadd" onclick="$(\'#wfile\').click()">📷 Add photo</button>' +
+      '<div class="muted" style="font-size:13px;margin:8px 0 10px">Not graded: you earn the points for uploading</div>' +
+      '<button class="btn" id="wbtn" onclick="sendWriting()" disabled>Submit photos</button>') + '</div>';
 }
-let WIMG = '';
+let WIMGS = [];
+function wrender() {
+  const t = $('#wthumbs'); if (!t) return;
+  t.innerHTML = WIMGS.map((s, i) => '<div style="position:relative;margin:0 0 10px"><img src="' + s + '" style="width:100%;border-radius:14px;display:block"><button onclick="wdel(' + i + ')" style="position:absolute;top:8px;right:8px;border:0;border-radius:50%;width:32px;height:32px;font-size:16px;background:rgba(0,0,0,.55);color:#fff">✕</button><span style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:2px 8px;font-size:12px">' + (i + 1) + '/5</span></div>').join('');
+  $('#wbtn').disabled = !WIMGS.length;
+  $('#wbtn').textContent = WIMGS.length ? 'Submit ' + WIMGS.length + ' photo' + (WIMGS.length > 1 ? 's' : '') : 'Submit photos';
+  $('#wadd').style.display = WIMGS.length >= 5 ? 'none' : '';
+  $('#wadd').textContent = WIMGS.length ? '➕ Add another photo' : '📷 Add photo';
+}
+function wdel(i) { WIMGS.splice(i, 1); wrender(); }
 function wpick() {
   const f = $('#wfile').files[0]; if (!f) return;
+  if (WIMGS.length >= 5) return toast('Maximum 5 photos');
   const img = new Image(), u = URL.createObjectURL(f);
   img.onload = () => {
     const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
     c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    WIMG = c.toDataURL('image/jpeg', 0.72);
-    const p = $('#wprev'); p.src = WIMG; p.style.display = 'block'; $('#wbtn').disabled = false;
-    URL.revokeObjectURL(u);
+    WIMGS.push(c.toDataURL('image/jpeg', 0.7)); $('#wfile').value = '';
+    wrender(); URL.revokeObjectURL(u);
   };
   img.src = u;
 }
 async function sendWriting() {
-  const b = $('#wbtn'); if (!WIMG) return; b.disabled = true; b.textContent = 'Uploading…';
-  const r = await call('write', { image: WIMG });
-  if (!r.ok) { b.disabled = false; b.textContent = 'Submit photo'; return toast(ERR[r.error] || r.error); }
-  WIMG = ''; haptic('medium'); load(); celebrate('Well done, ' + ((S && S.me && S.me.name) || '') + '! 🏆', 'All of today\'s tasks are done. +5 points for your writing. See you tomorrow!');
+  const b = $('#wbtn'); if (!WIMGS.length) return; b.disabled = true; b.textContent = 'Uploading…';
+  const r = await call('write', { images: WIMGS });
+  if (!r.ok) { b.disabled = false; wrender(); return toast(ERR[r.error] || r.error); }
+  WIMGS = []; haptic('medium'); load(); celebrate('Well done, ' + ((S && S.me && S.me.name) || '') + '! 🏆', 'All of today\'s tasks are done. +5 points for your writing. See you tomorrow!');
 }
 function card(icon, title, sub, actions) {
   return '<div class="today" style="margin:0"><span class="ico i-' + icon + '"></span><div class="meta"><h3>' + esc(title) + '</h3><div class="muted" style="font-size:14px;margin:4px 0 10px">' + esc(sub) + '</div>' + actions + '</div></div>';
