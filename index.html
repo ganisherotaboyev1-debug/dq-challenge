@@ -66,17 +66,19 @@ h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.2px}
 .pill.ok{background:var(--grn);color:#2D9C5A} .pill.warn{background:var(--pink);color:#D3496A}
 
 /* week chart */
-.chart{display:flex;align-items:flex-end;justify-content:space-between;height:120px;gap:8px;margin-top:12px}
-.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--muted)}
-.bar i{display:block;width:100%;max-width:34px;border-radius:12px 12px 8px 8px;background:#E6E0F7;
-  box-shadow:inset 0 -6px 10px rgba(0,0,0,.05),inset 0 2px 0 rgba(255,255,255,.7)}
-.bar .s{font-size:11px;height:14px}
-.b-passed i{background:linear-gradient(180deg,#B9A3FF,#8B6CF0)}
-.b-freeze i{background:linear-gradient(180deg,#CFE3FF,#8FB6FF)}
-.b-missed i{background:linear-gradient(180deg,#FFC3CF,#FF8FA3)}
-.b-tried i{background:linear-gradient(180deg,#FFE3A6,#FFC761)}
-.b-open i{background:repeating-linear-gradient(45deg,#E9E2FF 0 6px,#F5F1FF 6px 12px)}
-.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted);font-weight:700}
+.chart{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bar .s{font-size:11px;font-weight:800;color:var(--muted);height:14px;line-height:14px;white-space:nowrap}
+.bar .tr{position:relative;width:100%;max-width:36px;height:96px;border-radius:14px;background:#EFEAFB;overflow:hidden;box-shadow:inset 0 2px 4px rgba(108,84,190,.08)}
+.bar .tr i{position:absolute;left:0;right:0;bottom:0;display:block;border-radius:12px;background:#E6E0F7}
+.bar .d{font-size:12px;font-weight:800;color:var(--muted)}
+.bar.today .d{color:#fff;background:var(--brand);border-radius:10px;padding:1px 8px}
+.b-passed .tr i{background:linear-gradient(180deg,#B9A3FF,#8B6CF0)}
+.b-freeze .tr i{background:linear-gradient(180deg,#CFE3FF,#8FB6FF)}
+.b-missed .tr i{background:linear-gradient(180deg,#FFC3CF,#FF8FA3)}
+.b-tried .tr i{background:linear-gradient(180deg,#FFE3A6,#FFC761)}
+.b-open .tr i{background:repeating-linear-gradient(45deg,#E1D8FF 0 6px,#EFEAFB 6px 12px)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--muted);font-weight:700}
 .legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
 
 /* board */
@@ -214,11 +216,13 @@ function home() {
   const warn = (S.start && s.missedInRow >= 1 && S.me.status === 'active' && !(r && r.passed) && !S.frozenToday)
     ? '<div class="card mt" style="background:#FFF0F3"><b>⚠️ You have missed ' + s.missedInRow + ' day(s) in a row.</b><div class="muted" style="font-size:13px">At 3 days you will be removed from the group. Do today\'s task!</div></div>' : '';
 
-  const maxH = 92;
   const bars = S.week.map(w => {
-    const h = w.status === 'passed' || w.status === 'tried' ? Math.max(18, (w.score || 0) / 5 * maxH) :
-              w.status === 'missed' ? 14 : w.status === 'freeze' ? 40 : w.status === 'open' ? 26 : 8;
-    return '<div class="bar b-' + w.status + '"><div class="s">' + (w.score != null ? w.score : '') + '</div><i style="height:' + h + 'px"></i>' + w.label + '</div>';
+    const tot = w.total || 5, ratio = w.score != null ? Math.min(1, w.score / tot) : 0;
+    const fill = w.status === 'passed' || w.status === 'tried' ? Math.max(12, Math.round(ratio * 100)) :
+                 w.status === 'missed' ? 12 : w.status === 'freeze' ? 40 : w.status === 'open' ? 30 : 0;
+    const top = w.status === 'passed' || w.status === 'tried' ? w.score + '/' + tot :
+                w.status === 'missed' ? '✕' : w.status === 'freeze' ? '❄️' : w.status === 'open' ? 'today' : '';
+    return '<div class="bar b-' + w.status + (w.date === S.today ? ' today' : '') + '"><div class="s">' + top + '</div><div class="tr"><i style="height:' + fill + '%"></i></div><div class="d">' + w.label + '</div></div>';
   }).join('');
 
   const medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
