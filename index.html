@@ -199,13 +199,13 @@ function home() {
   } else if (S.me.status !== 'active') {
     todayHtml = card('clock', 'You have been removed', 'Message the admin to rejoin.', '');
   } else if (r && r.passed) {
-    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'Done! Score: ' + r.best + '/5', '<span class="pill ok">✅ Done</span>');
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'Done! Score: ' + r.best + '/' + (S.total || 5), '<span class="pill ok">✅ Done</span> ' + (S.task.link ? '<button class="btn ghost" onclick="openLink()">🎧 Watch / listen again</button> ' : ''));
   } else if (S.frozenToday) {
     todayHtml = card('freeze', 'Frozen today', 'This day does not count as missed.', '<span class="pill">❄️ Frozen</span>');
   } else if (!S.open) {
     todayHtml = card('clock', t.skillName + ': ' + t.title, 'The test opens at ' + S.opensAt + ':00.', '');
   } else if (S.attemptsLeft <= 0) {
-    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'No attempts left. Best score: ' + (r ? r.best : 0) + '/5', '<span class="pill warn">Not passed</span>');
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'No attempts left. Best score: ' + (r ? r.best : 0) + '/' + (S.total || 5), '<span class="pill warn">Not passed</span> ' + (S.task.link ? '<button class="btn ghost" onclick="openLink()">🎧 Watch / listen again</button> ' : ''));
   } else {
     todayHtml = card(t.skill, t.skillName + ': ' + t.title, S.total + ' questions · at least ' + S.passMark + ' correct · ' + S.attemptsLeft + ' attempts left',
       (S.task.link ? '<button class="btn ghost" onclick="openLink()">🎧 Watch / listen</button> ' : '') +
