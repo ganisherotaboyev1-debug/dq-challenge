@@ -222,8 +222,16 @@ function home() {
 
   const medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
   const board = S.board.length ? S.board.map((b, i) =>
-    '<div class="row' + (b.me ? ' me' : '') + '"><div class="rank">' + medal(i) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (you)' : '') + (b.bonus ? ' ⭐' : '') + '</div><div class="p"><b>' + b.points + '</b> pts · 🔥 ' + b.streak + '</div></div>').join('')
-    : '<p class="muted">No points yet. Be the first! 🏆</p>';
+    '<div class="row' + (b.me ? ' me' : '') + '" style="' + (b.points ? '' : 'opacity:.55') + '"><div class="rank">' + medal(i) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (you)' : '') + (b.bonus ? ' ⭐' : '') + '</div><div class="p"><b>' + b.points + '</b> pts · 🔥 ' + b.streak + '</div></div>').join('')
+    : '<p class="muted">No members yet.</p>';
+  const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const got = S.board.filter(b => b.tp > 0).sort((a, b) => b.tp - a.tp || (a.tm == null) - (b.tm == null) || a.tm - b.tm);
+  const none = S.board.filter(b => !b.tp);
+  const chip = (b, c) => '<span style="display:inline-block;margin:3px 4px 3px 0;padding:4px 10px;border-radius:12px;font-size:13px;background:' + c + (b.me ? ';font-weight:700;outline:2px solid #8B6CF0' : '') + '">' + esc(b.name) + '</span>';
+  const daily = '<div class="card mt"><h3 style="margin-bottom:6px">🌟 Today\'s top students</h3>' +
+    (got.length ? got.slice(0, 10).map((b, i) => '<div class="row' + (b.me ? ' me' : '') + '"><div class="rank">' + medal(i) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (you)' : '') + '</div><div class="p"><b>+' + b.tp + '</b> pts' + (b.tm != null ? ' · ⏱ ' + hm(b.tm) : '') + '</div></div>').join('') : '<p class="muted">Nobody has points yet today. Be the first! 🏆</p>') +
+    '<div style="margin-top:14px"><b style="font-size:14px">✅ Got points today (' + got.length + ')</b><div style="margin-top:6px">' + (got.length ? got.map(b => chip(b, '#E6F7EC')).join('') : '<span class="muted" style="font-size:13px">—</span>') + '</div></div>' +
+    '<div style="margin-top:12px"><b style="font-size:14px">⏳ No points yet today (' + none.length + ')</b><div style="margin-top:6px;max-height:220px;overflow:auto">' + (none.length ? none.map(b => chip(b, '#FDECEF')).join('') : '<span class="muted" style="font-size:13px">Everyone has points! 🎉</span>') + '</div></div></div>';
 
   app.innerHTML =
     '<div style="display:flex;align-items:center;gap:10px;margin:0 4px 12px"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3KjO0S0Ad1qkhox8G2Hv1c3n3QJ/hf_20261214_113904_05788960-4f53-45e1-855f-da59468e7fe1.png" alt="" style="width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px rgba(108,84,190,.25)"><b style="font-size:17px">Girlhood Challenge</b></div>' +
@@ -241,7 +249,8 @@ function home() {
     (S.writing && S.open && S.me.status === 'active' ? ((S.writing.done || (r && r.passed) || S.attemptsLeft <= 0) ? writeCard() : '<div class="card mt muted">🔒 <b>✍️ Writing</b>: unlocks after you finish the quiz.</div>') : '') +
     '<div class="card mt"><h3>This week</h3><div class="chart">' + bars + '</div>' +
       '<div class="legend"><span style="--c:#8B6CF0">passed</span><span style="--c:#FFC761">not passed</span><span style="--c:#FF8FA3">missed</span><span style="--c:#8FB6FF">frozen</span></div></div>' +
-    '<div class="card mt"><h3 style="margin-bottom:6px">🏆 Ranking' + (S.boardTotal ? ' · ' + S.boardTotal + ' with points' : '') + '</h3>' + board + '</div>' + nameCard() +
+    daily +
+    '<div class="card mt"><h3 style="margin-bottom:6px">🏆 Ranking · all ' + S.boardTotal + ' members</h3>' + '<div style="max-height:480px;overflow:auto">' + board + '</div></div>' + nameCard() +
     '<div class="card banner"><span class="ico i-review"></span><div><b>Rules</b><br><small>3/5 = pass · 2 days = warning · 3 days = removal · 2 freezes a month</small></div></div>';
 }
 function nameCard() {
