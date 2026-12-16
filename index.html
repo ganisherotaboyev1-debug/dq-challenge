@@ -43,6 +43,7 @@ h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.2px}
 .hero .ico{position:absolute;left:4px;bottom:-6px;--s:132px}
 .hero h1{font-size:22px}
 .hero p{margin:4px 0 12px;font-size:14px;color:#5D5288}
+.tybox{font:600 20px/1.9 ui-monospace,Menlo,monospace;background:#F5F1FF;border-radius:14px;padding:14px;margin-top:12px;min-height:150px;word-break:break-word}.tyw{color:#9a92b8}.tycur{background:#E4DAFF;border-radius:6px;padding:0 2px}.tyok{color:#2e7d32}.tybad{color:#e53935;text-decoration:underline}.tyto{color:#6b5bd1}
 .btn{appearance:none;border:0;border-radius:999px;padding:12px 18px;font:800 15px Nunito,sans-serif;color:#fff;
   background:linear-gradient(180deg,var(--brand2),var(--brand));box-shadow:0 6px 14px rgba(139,108,240,.35),inset 0 1px 0 rgba(255,255,255,.4);cursor:pointer}
 .btn:disabled{opacity:.5;box-shadow:none}
@@ -257,6 +258,7 @@ function home() {
     (S.writing && S.open && S.me.status === 'active' ? ((S.writing.done || (r && r.passed) || S.attemptsLeft <= 0) ? writeCard() : '<div class="card mt muted">🔒 <b>✍️ Writing</b>: unlocks after you finish the quiz.</div>') : '') +
     (S.admin ? adminCard() : '') +
     speakCard() +
+    typeCard() +
     '<div class="card mt"><h3>This week</h3><div class="chart">' + bars + '</div>' +
       '<div class="legend"><span style="--c:#8B6CF0">passed</span><span style="--c:#FFC761">not passed</span><span style="--c:#FF8FA3">missed</span><span style="--c:#8FB6FF">frozen</span></div></div>' +
     daily +
@@ -320,6 +322,105 @@ const P1 = [["Home (accommodation)", ["Do you live in a house or an apartment?",
 
 /* ===== Admin: members ===== */
 let AM = null, AMT = 'reg', AMQ = '';
+// ===== Typing warm-up (beta, optional, no points, client-only) =====
+const TYW = "analyse approach assess authority available benefit concept consistent context contract create data define derive distribute economy environment establish estimate evidence factor finance formula function identify income indicate individual interpret involve issue labour legal legislate major method occur percent period policy principle proceed process require research respond role section sector significant similar source specific structure theory vary achieve acquire administer affect appropriate aspect assist category chapter commission community complex compute conclude conduct consequence construct consume credit culture design distinct element equate evaluate feature final focus impact injure institute invest item journal maintain normal obtain participate perceive positive potential previous primary purchase range region regulate relevant reside resource restrict retain series statistic status stress subsequent sum summary survey text tradition transfer trend version volume welfare advantage bachelor challenge climate community convenient damage decline demand develop disaster discipline educate encourage equipment exhibit generate global habitat improve increase industry influence knowledge lecture limited moderate opinion opportunity pollution population promote protect reduce reliable religion scholar society technology tourism transport urban vehicle wealth".split(' ');
+let TY = null;
+function tyBest() { try { return JSON.parse(localStorage.getItem('dq_ty_best') || 'null'); } catch (e) { return null; } }
+function typeCard() {
+  const b = tyBest();
+  return '<div class="card mt"><div class="pill">BETA · optional · no points</div><h3 style="margin-top:6px">⌨️ Typing warm-up</h3>' +
+    '<p class="muted" style="font-size:14px;margin:6px 0 10px">Type the IELTS words you see. Space = next word. Better typing = faster writing.<br><b>Tomorrow only (17 Dec): finish a full 5-minute run = +2 points.</b>' + (b ? '<br><b>Your best: ' + b.wpm + ' WPM · ' + b.acc + '% accuracy</b>' : '') + '</p>' +
+    '<div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="tyStart(1)">1 min</button><button class="btn ghost" style="flex:1" onclick="tyStart(3)">3 min</button><button class="btn" style="flex:1" onclick="tyStart(5)">5 min</button></div></div>';
+}
+function tyMore() { for (let i = 0; i < 40; i++) TY.words.push(TYW[Math.floor(Math.random() * TYW.length)]); }
+function tyStart(min) {
+  TY = { dur: min * 60, words: [], i: 0, cur: '', t0: 0, good: 0, typed: 0, done: false, tick: null };
+  tyMore(); tyDraw();
+  setTimeout(() => { const el = $('#tyin'); if (el) el.focus(); }, 50);
+}
+function tyDraw() {
+  const left = TY.t0 ? Math.max(0, TY.dur - Math.floor((Date.now() - TY.t0) / 1000)) : TY.dur;
+  const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
+  let h = '';
+  for (let k = TY.i; k < TY.i + 28 && k < TY.words.length; k++) {
+    const w = TY.words[k];
+    if (k === TY.i) {
+      let s = '';
+      for (let c = 0; c < Math.max(w.length, TY.cur.length); c++) {
+        const ch = c < w.length ? w[c] : TY.cur[c];
+        const cls = c < TY.cur.length ? (c < w.length && TY.cur[c] === w[c] ? 'tyok' : 'tybad') : 'tyto';
+        s += '<span class="' + cls + '">' + esc(ch) + '</span>';
+      }
+      h += '<span class="tycur">' + s + '</span> ';
+    } else h += '<span class="tyw">' + esc(w) + '</span> ';
+  }
+  app.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="pill">⌨️ Typing warm-up · BETA</div><div id="tytime" style="font:900 22px Nunito,sans-serif;color:var(--brand)">' + mm + ':' + ss + '</div></div>' +
+    '<div class="tybox" onclick="$(\'#tyin\').focus()">' + h + '</div>' +
+    '<input id="tyin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" value="' + esc(TY.cur) + '" style="position:absolute;opacity:0;left:-999px" oninput="tyInput(this)">' +
+    '<p class="muted" style="font-size:13px;margin-top:10px">Timer starts when you type the first letter. Tap the words if the keyboard closes.</p>' +
+    '<button class="btn ghost block" style="margin-top:8px" onclick="tyStop(true)">Stop</button></div>';
+  const el = $('#tyin'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+function tyInput(el) {
+  if (TY.done) return;
+  if (!TY.t0) { TY.t0 = Date.now(); TY.tick = setInterval(tyTick, 250); }
+  let v = el.value;
+  if (/\s/.test(v)) {
+    const typed = v.replace(/\s+/g, '').trim(), w = TY.words[TY.i];
+    TY.typed += w.length + 1;
+    let g = 0; for (let c = 0; c < w.length; c++) if (typed[c] === w[c]) g++;
+    TY.good += g + (typed === w ? 1 : 0);
+    TY.i++; TY.cur = ''; el.value = '';
+    if (TY.i + 20 > TY.words.length) tyMore();
+  } else TY.cur = v;
+  tyDrawLite();
+}
+function tyDrawLite() {
+  // redraw only the words box to keep the input focused
+  const box = $('.tybox'); if (!box) return;
+  const keep = TY.cur; let h = '';
+  for (let k = TY.i; k < TY.i + 28 && k < TY.words.length; k++) {
+    const w = TY.words[k];
+    if (k === TY.i) {
+      let s = '';
+      for (let c = 0; c < Math.max(w.length, keep.length); c++) {
+        const ch = c < w.length ? w[c] : keep[c];
+        const cls = c < keep.length ? (c < w.length && keep[c] === w[c] ? 'tyok' : 'tybad') : 'tyto';
+        s += '<span class="' + cls + '">' + esc(ch) + '</span>';
+      }
+      h += '<span class="tycur">' + s + '</span> ';
+    } else h += '<span class="tyw">' + esc(w) + '</span> ';
+  }
+  box.innerHTML = h;
+}
+function tyTick() {
+  if (!TY || TY.done) return;
+  if (!$('#tytime')) { clearInterval(TY.tick); TY = null; return; }
+  const left = Math.max(0, TY.dur - Math.floor((Date.now() - TY.t0) / 1000));
+  const t = $('#tytime'); if (t) t.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  if (left <= 0) tyStop(false);
+}
+function tyStop(manual) {
+  if (!TY || TY.done) return;
+  TY.done = true; clearInterval(TY.tick);
+  const el = Math.max(1, Math.min(TY.dur, TY.t0 ? (Date.now() - TY.t0) / 1000 : 1));
+  // count the half-typed current word as well
+  const w = TY.words[TY.i] || ''; let g = TY.good, t = TY.typed;
+  for (let c = 0; c < TY.cur.length; c++) { t++; if (TY.cur[c] === w[c]) g++; }
+  const wpm = Math.round((g / 5) / (el / 60)), acc = t ? Math.round(Math.min(g, t) / t * 100) : 0;
+  const b = tyBest(), nb = !b || wpm > b.wpm;
+  if (TY.t0 && el > 20 && nb) { try { localStorage.setItem('dq_ty_best', JSON.stringify({ wpm, acc })); } catch (e) {} }
+  if (nb && wpm > 0 && el > 20) celebrate('New best: ' + wpm + ' WPM ⌨️', 'Keep going, ' + ((S && S.me && S.me.name) || '') + '!');
+  app.innerHTML = '<div class="card" style="text-align:center"><div class="pill">⌨️ Result</div>' +
+    '<div style="font:900 56px Nunito,sans-serif;color:var(--brand);margin-top:10px">' + wpm + '</div><div class="muted" style="font-weight:800">words per minute</div>' +
+    '<p style="font-size:18px;margin:12px 0"><b>' + acc + '%</b> accuracy · ' + TY.i + ' words · ' + Math.round(el) + ' s</p>' +
+    (b ? '<p class="muted">Your best: ' + Math.max(b.wpm, nb ? wpm : 0) + ' WPM</p>' : '') +
+    '<p class="muted" style="font-size:13px">Typical: 25-35 WPM is normal, 40+ is good. This is just a warm-up, no points.</p>' +
+    '<div style="display:flex;gap:10px;margin-top:10px"><button class="btn ghost" style="flex:1" onclick="load()">Back</button><button class="btn" style="flex:1" onclick="tyStart(' + (TY.dur / 60) + ')">Again</button></div></div>';
+  if (!manual && TY.dur >= 300 && el >= 295) { call('typedone', { seconds: Math.round(el) }).then(r => { if (r && r.points) celebrate('+' + r.points + ' points! ⌨️', 'Typing warm-up done, ' + ((S && S.me && S.me.name) || '') + '!'); }).catch(() => {}); }
+  TY = null;
+}
+
 function adminCard() { return '<div class="card mt"><h3>👑 Admin · Members</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">See everyone registered, and people the bot saw in the group who never registered. Remove people from here.</p><button class="btn" onclick="adminOpen()">Open members list</button></div>'; }
 async function adminOpen() {
   app.innerHTML = '<div class="loader"><div class="muted">Loading members…</div></div>';
