@@ -286,8 +286,16 @@ function writeCard() {
       '<div id="wthumbs"></div>' +
       '<button class="btn ghost" id="wadd" onclick="$(\'#wfile\').click()">📷 Add photo</button>' +
       '<div class="muted" style="font-size:13px;margin:8px 0 10px">Not graded: you earn the points for uploading</div>' +
-      '<button class="btn" id="wbtn" onclick="sendWriting()" disabled>Submit photos</button>') + '</div>';
+      '<button class="btn" id="wbtn" onclick="sendWriting()" disabled>Submit photos</button>') +
+    '<div style="border-top:2px dashed #E4DAFF;margin-top:14px;padding-top:12px"><div class="pill">⌨️ Typing practice · optional · no points</div>' +
+    '<p class="muted" style="font-size:13px;margin:8px 0">Want to practise typing too? Type your essay here. It stays on your phone and is not sent or graded.</p>' +
+    '<textarea id="wtype" rows="7" placeholder="Type your answer here…" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" oninput="wtypeIn(this)" style="width:100%;box-sizing:border-box;border:2px solid #E4DAFF;border-radius:14px;padding:12px;font:600 15px/1.5 Nunito,sans-serif;resize:vertical">' + esc(wtypeGet()) + '</textarea>' +
+    '<div class="muted" id="wtypec" style="font-size:13px;margin-top:6px">' + wtypeCount(wtypeGet()) + '</div></div></div>';
 }
+function wtypeKey() { return 'dq_wtype_' + new Date().toISOString().slice(0, 10); }
+function wtypeGet() { try { return localStorage.getItem(wtypeKey()) || ''; } catch (e) { return ''; } }
+function wtypeCount(t) { const n = (t.trim().match(/\S+/g) || []).length; return n + ' words' + (n ? (n >= 120 ? ' ✅' : ' · aim for 120-150') : ''); }
+function wtypeIn(el) { try { localStorage.setItem(wtypeKey(), el.value); } catch (e) {} const c = $('#wtypec'); if (c) c.textContent = wtypeCount(el.value); }
 let WIMGS = [];
 function wrender() {
   const t = $('#wthumbs'); if (!t) return;
