@@ -173,12 +173,13 @@ new MutationObserver(() => { if (PV && !document.getElementById('pvnav') && app.
 function previewEnd() {
   const chips = Array.from({ length: 12 }, (_, i) => '<button class="btn ' + (i + 1 === PV.day ? '' : 'ghost') + '" style="padding:6px 12px;margin:0 6px 6px 0" onclick="previewScreen(' + (i + 1) + ')">' + (i + 1) + '</button>').join('');
   app.innerHTML = '<div class="card"><div class="pill">👀 Preview · Day ' + PV.day + '</div><h3 class="mt">✍️ Last step: Writing (+5 points)</h3>' +
-    (PV.writing ? '<p class="muted" style="font-size:14px">' + esc(PV.writing) + '</p><p class="muted" style="font-size:13px">Members write by hand on paper and upload up to 5 photos in one submission (one-time).</p><button class="btn ghost" disabled>📷 Add photo (up to 5)</button>' : '<p class="muted">No writing task on this day yet.</p>') +
+    (PV.writing ? '<p class="muted" style="font-size:14px">' + esc(PV.writing) + '</p><p class="muted" style="font-size:13px">Members write by hand on paper and upload up to 5 photos in one submission (one-time).</p><button class="btn ghost" disabled>📷 Add photo (up to 5)</button>' + wtypeBlock() : '<p class="muted">No writing task on this day yet.</p>') +
     '<div class="mt" style="border-top:1px solid #eee;padding-top:12px"><h3>🎙 Next step: Speaking (solo) · +5 points · required</h3><p class="muted" style="font-size:14px">Members record themselves speaking for 1+ minute (Part 1 warm-up, Part 2 cue card, Part 3 questions). The recording is sent to them in the bot. Example for this day:</p>' +
       (() => { const cu = cueFor('day' + PV.day), p1 = p1For('day' + PV.day); return '<p style="font-size:14px"><b>Part 1 · ' + esc(p1[0]) + ':</b> ' + esc(p1[1][0]) + '</p><p style="font-size:14px"><b>Part 2 · ' + esc(cu[0]) + '</b></p><ul style="margin:0 0 6px 18px;padding:0;font-size:14px">' + cu[1].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>'; })() +
       '<button class="btn ghost" disabled>🔴 Start recording</button></div>' +
     '<button class="btn block mt" onclick="celebrate(\'Congratulations, \' + ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || \'Student\') + \'! 🎉\', \'Preview of the celebration members see.\')">🎆 Test the celebration</button>' +
     '<button class="btn ghost block mt" onclick="previewScreen(' + PV.day + ')">↺ Restart this day</button></div>' +
+    typeCard() +
     '<div class="card mt"><div class="muted" style="font-size:13px">Other days:</div><div class="mt">' + chips + '</div></div>';
 }
 async function load() {
@@ -287,11 +288,13 @@ function writeCard() {
       '<button class="btn ghost" id="wadd" onclick="$(\'#wfile\').click()">📷 Add photo</button>' +
       '<div class="muted" style="font-size:13px;margin:8px 0 10px">Not graded: you earn the points for uploading</div>' +
       '<button class="btn" id="wbtn" onclick="sendWriting()" disabled>Submit photos</button>') +
+    wtypeBlock() + '</div>';
+}
+function wtypeBlock() { return (
     '<div style="border-top:2px dashed #E4DAFF;margin-top:14px;padding-top:12px"><div class="pill">⌨️ Typing practice · optional · no points</div>' +
     '<p class="muted" style="font-size:13px;margin:8px 0">Want to practise typing too? Type your essay here. It stays on your phone and is not sent or graded.</p>' +
     '<textarea id="wtype" rows="7" placeholder="Type your answer here…" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" oninput="wtypeIn(this)" style="width:100%;box-sizing:border-box;border:2px solid #E4DAFF;border-radius:14px;padding:12px;font:600 15px/1.5 Nunito,sans-serif;resize:vertical">' + esc(wtypeGet()) + '</textarea>' +
-    '<div class="muted" id="wtypec" style="font-size:13px;margin-top:6px">' + wtypeCount(wtypeGet()) + '</div></div></div>';
-}
+    '<div class="muted" id="wtypec" style="font-size:13px;margin-top:6px">' + wtypeCount(wtypeGet()) + '</div></div>' ); }
 function wtypeKey() { return 'dq_wtype_' + new Date().toISOString().slice(0, 10); }
 function wtypeGet() { try { return localStorage.getItem(wtypeKey()) || ''; } catch (e) { return ''; } }
 function wtypeCount(t) { const n = (t.trim().match(/\S+/g) || []).length; return n + ' words' + (n ? (n >= 120 ? ' ✅' : ' · aim for 120-150') : ''); }
