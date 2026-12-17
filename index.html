@@ -541,7 +541,7 @@ function soloStop() { clearInterval(SO.tick); try { SO.stream && SO.stream.getTr
 function soloStart() {
   soloStop(); speakStop(); SO = { cue: CUES[Math.floor(Math.random() * CUES.length)] };
   const cue = SO.cue, p1 = P1[Math.floor(Math.random() * P1.length)];
-  app.innerHTML = '<div class="card center mt"><div style="font-weight:800">🎙 Record my speaking · +5 points</div><p class="muted" style="font-size:13px;margin:6px 0">Answer Part 1, Part 2 and Part 3 below (at least 1 minute, up to 5). Earn +5 points once a day. Your recording is sent to you in the bot; only you and the admin can hear it.</p>' +
+  app.innerHTML = '<div class="card center mt"><div style="font-weight:800">🎙 Record my speaking · +5 points</div><p class="muted" style="font-size:13px;margin:6px 0">Answer Part 1, Part 2 and Part 3 below (at least 1 minute, up to 10). Earn +5 points once a day. Your recording is sent to you in the bot; only you and the admin can hear it.</p>' +
     '<div id="sost" style="font-weight:800;margin:8px 0">Ready</div><div id="sotm" style="font-size:40px;font-weight:800">00:00</div>' +
     '<button class="btn" id="sorec" style="margin-top:10px" onclick="soloRec()">🔴 Start recording</button>' +
     '<button class="btn ghost" style="margin-top:8px" onclick="soloBack()">← Back</button></div>' +
@@ -558,7 +558,7 @@ async function soloRec() {
   SO.rec = recStart(SO.stream);
   if (!SO.rec) { $('#sost').textContent = '❌ Recording is not supported on this device.'; soloStop(); return; }
   SO.t0 = Date.now(); $('#sost').textContent = '🔴 Recording…'; b.textContent = '⏹ Stop and send';
-  SO.tick = setInterval(() => { const s = Math.floor((Date.now() - SO.t0) / 1000); $('#sotm').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); if (s >= 300) soloFinish(); }, 500);
+  SO.tick = setInterval(() => { const s = Math.floor((Date.now() - SO.t0) / 1000); $('#sotm').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); if (s >= 600) soloFinish(); }, 500);
 }
 async function soloFinish() {
   if (SO.sending) return; SO.sending = true;
