@@ -89,6 +89,8 @@ h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.2px}
 .row.me{background:#F3EEFF;border-radius:14px}
 .row .n{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .p{font-size:13px;color:var(--muted);font-weight:700}
+.bd{display:none;margin:0 4px 8px 38px;padding:8px 12px;background:#F8F5FF;border-radius:12px;font-size:13px}.bd.open{display:block}.bdl{display:flex;justify-content:space-between;padding:3px 0}.bdl b{color:var(--brand)}.bdt{border-top:1px dashed #D9CFF5;margin-top:4px;padding-top:6px;font-weight:800}
+.row:has(+.bd){border-bottom:0}
 
 /* banner */
 .banner{margin-top:14px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#B9A3FF,#8B6CF0);color:#fff}
@@ -231,8 +233,22 @@ function home() {
   }).join('');
 
   const medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+  const bdHtml = b => {
+    const d = b.bd || {}; const L = [];
+    const add = (ico, txt, n, pts) => { if (pts) L.push('<div class="bdl"><span>' + ico + ' ' + txt + (n > 1 ? ' ×' + n : '') + '</span><b>+' + pts + '</b></div>'); };
+    add('✅', 'Quiz passed', d.q, (d.q || 0) * 10);
+    add('✍️', 'Handwritten writing', d.w, (d.w || 0) * 5);
+    add('🎤', 'Solo speaking', d.solo, (d.solo || 0) * 5);
+    add('📞', 'Live speaking call', d.call, (d.call || 0) * 5);
+    add('⌨️', 'Typing warm-up', d.ty, (d.ty || 0) * 3);
+    add('⌨️', 'Typing test (17 Dec)', 1, (d.tyOld || 0) * 2);
+    add('⭐', 'Full mock test bonus', 1, d.mock || 0);
+    add('📝', 'Report on the theme', d.rep, (d.rep || 0) * 5);
+    add('⏰', 'Early report bonus', 1, d.early || 0);
+    return '<div class="bd">' + (L.length ? L.join('') : '<div class="muted" style="font-size:13px">No points yet.</div>') + '<div class="bdl bdt"><span>Total</span><b>' + b.points + ' pts</b></div></div>';
+  };
   const board = S.board.length ? S.board.map((b, i) =>
-    '<div class="row' + (b.me ? ' me' : '') + '" style="' + (b.points ? '' : 'opacity:.55') + '"><div class="rank">' + medal(i) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (you)' : '') + (b.bonus ? ' ⭐' : '') + '</div><div class="p"><b>' + b.points + '</b> pts · 🔥 ' + b.streak + '</div></div>').join('')
+    '<div class="row' + (b.me ? ' me' : '') + '" style="cursor:pointer;' + (b.points ? '' : 'opacity:.55') + '" onclick="this.nextElementSibling.classList.toggle(\'open\')"><div class="rank">' + medal(i) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (you)' : '') + (b.bonus ? ' ⭐' : '') + '</div><div class="p"><b>' + b.points + '</b> pts · 🔥 ' + b.streak + ' ▾</div></div>' + bdHtml(b)).join('')
     : '<p class="muted">No members yet.</p>';
   const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   const got = S.board.filter(b => b.tp > 0).sort((a, b) => b.tp - a.tp || (a.tm == null) - (b.tm == null) || a.tm - b.tm);
@@ -263,7 +279,7 @@ function home() {
     '<div class="card mt"><h3>This week</h3><div class="chart">' + bars + '</div>' +
       '<div class="legend"><span style="--c:#8B6CF0">passed</span><span style="--c:#FFC761">not passed</span><span style="--c:#FF8FA3">missed</span><span style="--c:#8FB6FF">frozen</span></div></div>' +
     daily +
-    '<div class="card mt"><h3 style="margin-bottom:6px">🏆 Ranking · all ' + S.boardTotal + ' members</h3>' + '<div style="max-height:480px;overflow:auto">' + board + '</div></div>' + nameCard() +
+    '<div class="card mt"><h3 style="margin-bottom:2px">🏆 Ranking · all ' + S.boardTotal + ' members</h3><p class="muted" style="font-size:12px;margin:0 0 6px">Tap a name to see what the points are for.</p>' + '<div style="max-height:480px;overflow:auto">' + board + '</div></div>' + nameCard() +
     '<div class="card banner"><span class="ico i-review"></span><div><b>Rules</b><br><small>3/5 = pass · 2 days = warning · 3 days = removal · 2 freezes a month</small></div></div>';
 }
 function nameCard() {
