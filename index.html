@@ -338,10 +338,11 @@ const TYW = "analyse approach assess authority available benefit concept consist
 let TY = null;
 function tyBest() { try { return JSON.parse(localStorage.getItem('dq_ty_best') || 'null'); } catch (e) { return null; } }
 function typeCard() {
-  const b = tyBest();
-  return '<div class="card mt"><div class="pill">BETA · optional · no points</div><h3 style="margin-top:6px">⌨️ Typing warm-up</h3>' +
-    '<p class="muted" style="font-size:14px;margin:6px 0 10px">Type the IELTS words you see. Space = next word. Better typing = faster writing.<br><b>Tomorrow only (17 Dec): finish a full 5-minute run = +2 points.</b>' + (b ? '<br><b>Your best: ' + b.wpm + ' WPM · ' + b.acc + '% accuracy</b>' : '') + '</p>' +
-    '<div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="tyStart(1)">1 min</button><button class="btn ghost" style="flex:1" onclick="tyStart(3)">3 min</button><button class="btn" style="flex:1" onclick="tyStart(5)">5 min</button></div></div>';
+  const b = tyBest(), req = !!(S && S.typeReq), done = !!(S && S.typeDone);
+  const banner = req ? '<div style="margin:8px 0;padding:10px 12px;border-radius:12px;font-size:14px;background:' + (done ? '#E4F7EA;color:#1D6B3A' : '#FFF3C9;color:#8A6100') + '">' + (done ? '✅ Today\'s required typing is done.' : '⚠️ <b>Required today:</b> a typing run of 3+ minutes. A day counts only after quiz + solo speaking + typing.') + '</div>' : '';
+  return '<div class="card mt"><div class="pill">' + (req ? 'REQUIRED · +3 points a day' : 'From Mon 21 Dec: required · +3 points a day') + '</div><h3 style="margin-top:6px">⌨️ Typing warm-up</h3>' + banner +
+    '<p class="muted" style="font-size:14px;margin:6px 0 10px">Type the IELTS words you see. Space = next word. A run of <b>3 minutes or more = +3 points</b> (once a day). Better typing = faster writing.' + (b ? '<br><b>Your best: ' + b.wpm + ' WPM · ' + b.acc + '% accuracy</b>' : '') + '</p>' +
+    '<div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="tyStart(1)">1 min</button><button class="btn" style="flex:1" onclick="tyStart(3)">3 min</button><button class="btn ghost" style="flex:1" onclick="tyStart(5)">5 min</button></div><p class="muted" style="font-size:12px;margin:8px 0 0">1 minute is just practice, it does not count.</p></div>';
 }
 function tyMore() { for (let i = 0; i < 40; i++) TY.words.push(TYW[Math.floor(Math.random() * TYW.length)]); }
 function tyStart(min) {
@@ -428,7 +429,7 @@ function tyStop(manual) {
     (b ? '<p class="muted">Your best: ' + Math.max(b.wpm, nb ? wpm : 0) + ' WPM</p>' : '') +
     '<p class="muted" style="font-size:13px">Typical: 25-35 WPM is normal, 40+ is good. This is just a warm-up, no points.</p>' +
     '<div style="display:flex;gap:10px;margin-top:10px"><button class="btn ghost" style="flex:1" onclick="load()">Back</button><button class="btn" style="flex:1" onclick="tyStart(' + (TY.dur / 60) + ')">Again</button></div></div>';
-  if (!manual && TY.dur >= 300 && el >= 295) { call('typedone', { seconds: Math.round(el) }).then(r => { if (r && r.points) celebrate('+' + r.points + ' points! ⌨️', 'Typing warm-up done, ' + ((S && S.me && S.me.name) || '') + '!'); }).catch(() => {}); }
+  if (el >= 175) { call('typedone', { seconds: Math.round(el) }).then(r => { if (r && r.points) celebrate('+' + r.points + ' points! ⌨️', 'Typing warm-up done, ' + ((S && S.me && S.me.name) || '') + '!'); }).catch(() => {}); }
   TY = null;
 }
 
