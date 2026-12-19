@@ -223,11 +223,15 @@ function home() {
   const warn = (S.start && s.missedInRow >= 1 && S.me.status === 'active' && !(r && r.passed) && !S.frozenToday)
     ? '<div class="card mt" style="background:#FFF0F3"><b>⚠️ You have missed ' + s.missedInRow + ' day(s) in a row.</b><div class="muted" style="font-size:13px">At 3 days you will be removed from the group. Do today\'s task!</div></div>' : '';
 
+  const needNote = S.week.filter(w => w.need && w.need.length).map(w => {
+    const what = w.need.map(x => x === 'solo' ? 'solo speaking (1+ min)' : 'typing (3+ min)').join(' and ');
+    return '<div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:#FFF6E0;font-size:13px">' + (w.date === S.today ? '⏳ <b>Today</b>: quiz passed, still to do: <b>' + what + '</b>. The day counts only when all parts are done.' : '⚠️ <b>' + w.label + '</b>: quiz passed, but <b>' + what + '</b> was missing, so the day was not counted.') + '</div>';
+  }).join('');
   const bars = S.week.map(w => {
     const tot = w.total || 5, ratio = w.score != null ? Math.min(1, w.score / tot) : 0;
     const fill = w.status === 'passed' || w.status === 'tried' ? Math.max(12, Math.round(ratio * 100)) :
                  w.status === 'missed' ? 12 : w.status === 'freeze' ? 40 : w.status === 'open' ? 30 : 0;
-    const top = w.status === 'passed' || w.status === 'tried' ? w.score + '/' + tot :
+    const top = w.status === 'passed' || w.status === 'tried' || (w.status === 'missed' && w.need && w.need.length) ? w.score + '/' + tot + (w.need && w.need.length ? (w.need.indexOf('solo') >= 0 ? ' 🎤' : ' ⌨️') : '') :
                 w.status === 'missed' ? '✕' : w.status === 'freeze' ? '❄️' : w.status === 'open' ? 'today' : '';
     return '<div class="bar b-' + w.status + (w.date === S.today ? ' today' : '') + '"><div class="s">' + top + '</div><div class="tr"><i style="height:' + fill + '%"></i></div><div class="d">' + w.label + '</div></div>';
   }).join('');
@@ -277,7 +281,7 @@ function home() {
     speakCard() +
     typeCard() +
     '<div class="card mt"><h3>This week</h3><div class="chart">' + bars + '</div>' +
-      '<div class="legend"><span style="--c:#8B6CF0">passed</span><span style="--c:#FFC761">not passed</span><span style="--c:#FF8FA3">missed</span><span style="--c:#8FB6FF">frozen</span></div></div>' +
+      '<div class="legend"><span style="--c:#8B6CF0">passed</span><span style="--c:#FFC761">not passed</span><span style="--c:#FF8FA3">missed</span><span style="--c:#8FB6FF">frozen</span></div>' + needNote + '</div>' +
     daily +
     '<div class="card mt"><h3 style="margin-bottom:2px">🏆 Ranking · all ' + S.boardTotal + ' members</h3><p class="muted" style="font-size:12px;margin:0 0 6px">Tap a name to see what the points are for.</p>' + '<div style="max-height:480px;overflow:auto">' + board + '</div></div>' + nameCard() +
     '<div class="card banner"><span class="ico i-review"></span><div><b>Rules</b><br><small>3/5 = pass · 2 days = warning · 3 days = removal · 2 freezes a month</small></div></div>';
