@@ -249,7 +249,10 @@ function home() {
     add('⭐', 'Full mock test bonus', 1, d.mock || 0);
     add('📝', 'Report on the theme', d.rep, (d.rep || 0) * 5);
     add('⏰', 'Early report bonus', 1, d.early || 0);
-    return '<div class="bd">' + (L.length ? L.join('') : '<div class="muted" style="font-size:13px">No points yet.</div>') + '<div class="bdl bdt"><span>Total</span><b>' + b.points + ' pts</b></div></div>';
+    const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const why = { o: ['✅', 'counted'], q: ['❌', 'quiz not passed, day not counted'], s: ['❌', 'quiz passed, but solo speaking missing, day not counted'], t: ['❌', 'quiz and solo done, but typing missing, day not counted'], f: ['❄️', 'frozen (not counted as missed)'], pq: ['⏳', 'today: quiz not passed yet'], ps: ['⏳', 'today: solo speaking still to do'], pt: ['⏳', 'today: typing still to do'] };
+    const DL = (d.days || []).map(x => { const a = x.split('|'), dt = new Date('2026-' + a[0] + 'T00:00:00Z'), w = why[a[1]] || ['', '']; return '<div class="bdl"><span>' + w[0] + ' ' + WD[dt.getUTCDay()] + ' ' + dt.getUTCDate() + ' ' + MN[dt.getUTCMonth()] + '</span><span style="font-size:12px;color:#7A6FA3;text-align:right;max-width:62%">' + w[1] + '</span></div>'; }).join('');
+    return '<div class="bd">' + (L.length ? L.join('') : '<div class="muted" style="font-size:13px">No points yet.</div>') + '<div class="bdl bdt"><span>Total</span><b>' + b.points + ' pts</b></div>' + (DL ? '<div style="margin-top:10px;font-weight:800">Days (a day counts only when quiz, solo speaking' + (S.typeReq ? ' and typing' : '') + ' are all done)</div>' + DL : '') + '</div>';
   };
   const board = S.board.length ? S.board.map((b, i) =>
     '<div class="row' + (b.me ? ' me' : '') + '" style="cursor:pointer;' + (b.points ? '' : 'opacity:.55') + '" onclick="this.nextElementSibling.classList.toggle(\'open\')"><div class="rank">' + medal(i) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (you)' : '') + (b.bonus ? ' ⭐' : '') + '</div><div class="p"><b>' + b.points + '</b> pts · 🔥 ' + b.streak + ' ▾</div></div>' + bdHtml(b)).join('')
