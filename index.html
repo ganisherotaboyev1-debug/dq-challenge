@@ -146,7 +146,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;',
 function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
 const ERR = { auth:'Please open the mini app from the bot.', not_started:'The challenge has not started yet.', rest:'Today is a rest day.',
   closed:'The test opens at 05:00.', done:'Today\'s test is done ✅', no_attempts:'No attempts left today.',
-  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_name:'Name must be 2 to 24 characters.',bad_audio:'Could not read the recording.',speak_closed:'Speaking is not open yet.',not_valid:'We could not see handwritten English text on your photo. Write it by hand on paper and take a clear photo.',bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', no_writing:'No writing task today.' };
+  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_name:'Name must be 2 to 24 characters.',bad_audio:'Could not read the recording.',speak_closed:'Speaking is not open yet.',not_valid:'We could not see handwritten English text on your photo. Write it by hand on paper and take a clear photo.',bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', bonus_closed:'The bonus lesson is closed now.', bad_count:'Choose 5 to 10 sentences.', no_writing:'No writing task today.' };
 
 function openUrl(u) { try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
 let PV = null;
@@ -247,6 +247,7 @@ function home() {
     add('⌨️', 'Typing warm-up', d.ty, (d.ty || 0) * 3);
     add('⌨️', 'Typing test (17 Dec)', 1, (d.tyOld || 0) * 2);
     add('⭐', 'Full mock test bonus', 1, d.mock || 0);
+    add('🎬', 'Bonus lesson sentences', 1, d.bon || 0);
     add('📝', 'Report on the theme', d.rep, (d.rep || 0) * 5);
     add('⏰', 'Early report bonus', 1, d.early || 0);
     const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -279,6 +280,7 @@ function home() {
       tile('t4', 'review', 'Rank', s.rank ? '#' + s.rank : '—', 'in group') +
     '</div>' +
     '<div class="card">' + todayHtml + '</div>' +
+    bonusCard() +
     (S.writing && S.open && S.me.status === 'active' ? ((S.writing.done || (r && r.passed) || S.attemptsLeft <= 0) ? writeCard() : '<div class="card mt muted">🔒 <b>✍️ Writing</b>: unlocks after you finish the quiz.</div>') : '') +
     (S.admin ? adminCard() : '') +
     speakCard() +
@@ -344,6 +346,53 @@ function wpick() {
     wrender(); URL.revokeObjectURL(u);
   };
   img.src = u;
+}
+let BIMGS = [];
+function bonusCard() {
+  const B = S.bonusLesson; if (!B || !S.me || S.me.status !== 'active') return '';
+  if (!B.open && !B.done) return '';
+  let h = '<div class="card mt"><h3>🎬 Bonus lesson · up to +' + (B.max * B.per) + ' points</h3>' +
+    '<p class="muted" style="font-size:14px;margin:6px 0 10px"><b>How to use collocations in speaking</b> · 5 min video lesson (English)</p>' +
+    '<video src="' + B.video + '" controls playsinline preload="metadata" style="width:100%;border-radius:14px;background:#000"></video>';
+  if (B.done) return h + '<div style="margin-top:12px"><span class="pill ok">✅ Submitted · ' + B.count + ' sentences · +' + B.points + ' points</span></div></div>';
+  return h +
+    '<p class="muted" style="font-size:14px;margin:12px 0 10px">Write <b>' + B.min + ' to ' + B.max + ' sentences</b> about your own life using collocations from this week\'s tasks. Write by hand on paper and upload clear photos (up to 5 pages). <b>Each sentence = ' + B.per + ' point</b>. Open until ' + B.until.slice(8) + ' Dec, 23:59.</p>' +
+    '<label class="muted" style="font-size:14px;font-weight:800">How many sentences did you write?</label>' +
+    '<select id="bcount" onchange="brender()" style="display:block;width:100%;margin:6px 0 12px;padding:12px;border:2px solid #E4DAFF;border-radius:14px;font:700 16px Nunito,sans-serif;background:#fff"><option value="">Choose…</option>' +
+    Array.from({ length: B.max - B.min + 1 }, (_, i) => B.min + i).map(n => '<option value="' + n + '">' + n + ' sentences = +' + (n * B.per) + ' points</option>').join('') + '</select>' +
+    '<input type="file" id="bfile" accept="image/*" onchange="bpick()" style="display:none"><div id="bthumbs"></div>' +
+    '<button class="btn ghost" id="badd" onclick="$(\'#bfile\').click()">📷 Add photo</button>' +
+    '<div class="muted" style="font-size:13px;margin:8px 0 10px">You submit once. Photos are spot-checked by the teacher.</div>' +
+    '<button class="btn" id="bbtn" onclick="sendBonus()" disabled>Submit</button></div>';
+}
+function brender() {
+  const t = $('#bthumbs'); if (!t) return;
+  t.innerHTML = BIMGS.map((s, i) => '<div style="position:relative;margin:0 0 10px"><img src="' + s + '" style="width:100%;border-radius:14px;display:block"><button onclick="bdel(' + i + ')" style="position:absolute;top:8px;right:8px;border:0;border-radius:50%;width:32px;height:32px;font-size:16px;background:rgba(0,0,0,.55);color:#fff">✕</button><span style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:2px 8px;font-size:12px">' + (i + 1) + '/5</span></div>').join('');
+  const c = $('#bcount').value;
+  $('#bbtn').disabled = !(BIMGS.length && c);
+  $('#bbtn').textContent = c ? 'Submit ' + c + ' sentences (+' + (c * S.bonusLesson.per) + ' pts)' : 'Submit';
+  $('#badd').style.display = BIMGS.length >= 5 ? 'none' : '';
+  $('#badd').textContent = BIMGS.length ? '➕ Add another page' : '📷 Add photo';
+}
+function bdel(i) { BIMGS.splice(i, 1); brender(); }
+function bpick() {
+  const f = $('#bfile').files[0]; if (!f) return;
+  if (BIMGS.length >= 5) return toast('Maximum 5 photos');
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => {
+    const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    BIMGS.push(c.toDataURL('image/jpeg', 0.7)); $('#bfile').value = '';
+    brender(); URL.revokeObjectURL(u);
+  };
+  img.src = u;
+}
+async function sendBonus() {
+  const b = $('#bbtn'), c = Number($('#bcount').value); if (!BIMGS.length || !c) return; b.disabled = true; b.textContent = 'Uploading…';
+  const r = await call('bonus', { count: c, images: BIMGS });
+  if (!r.ok) { b.disabled = false; brender(); return toast(ERR[r.error] || r.error); }
+  BIMGS = []; haptic('medium'); load(); celebrate('Well done, ' + ((S && S.me && S.me.name) || '') + '! 🎬', 'Bonus lesson done: +' + r.points + ' points for ' + r.count + ' sentences.');
 }
 async function sendWriting() {
   const b = $('#wbtn'); if (!WIMGS.length) return; b.disabled = true; b.textContent = 'Uploading…';
