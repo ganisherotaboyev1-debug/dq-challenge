@@ -186,6 +186,10 @@ function previewEnd() {
 }
 async function load() {
   const pv = new URLSearchParams(location.search).get('preview');
+  if (pv === 'bonus' && tg && tg.initData) {
+    PVB = true; S = { me: { name: 'Preview', status: 'active' }, bonusLesson: { id: 'L1', open: true, until: '2026-12-25', video: 'lesson1.mp4', done: false, count: 0, points: 0, per: 0.5, min: 5, max: 10 } };
+    app.innerHTML = '<div class="card center"><div class="pill">👀 Admin preview · nothing is sent or saved</div></div>' + bonusCard(); return;
+  }
   if (pv && tg && tg.initData) return previewScreen(Math.max(1, +pv || 1));
   if (!tg || !tg.initData) { app.innerHTML = '<div class="card center mt"><span class="ico i-mascot" style="--s:120px"></span><h2>Open inside Telegram</h2><p class="muted">@reportgirlsbot → Challenge button</p></div>'; return; }
   try { S = await call('state'); } catch (e) { S = { ok:false, error:'server' }; }
@@ -347,7 +351,7 @@ function wpick() {
   };
   img.src = u;
 }
-let BIMGS = [];
+let BIMGS = [], PVB = false;
 function bonusCard() {
   const B = S.bonusLesson; if (!B || !S.me || S.me.status !== 'active') return '';
   if (!B.open && !B.done) return '';
@@ -389,7 +393,8 @@ function bpick() {
   img.src = u;
 }
 async function sendBonus() {
-  const b = $('#bbtn'), c = Number($('#bcount').value); if (!BIMGS.length || !c) return; b.disabled = true; b.textContent = 'Uploading…';
+  const b = $('#bbtn'), c = Number($('#bcount').value); if (!BIMGS.length || !c) return;
+  if (PVB) return toast('Preview only: nothing was sent'); b.disabled = true; b.textContent = 'Uploading…';
   const r = await call('bonus', { count: c, images: BIMGS });
   if (!r.ok) { b.disabled = false; brender(); return toast(ERR[r.error] || r.error); }
   BIMGS = []; haptic('medium'); load(); celebrate('Well done, ' + ((S && S.me && S.me.name) || '') + '! 🎬', 'Bonus lesson done: +' + r.points + ' points for ' + r.count + ' sentences.');
