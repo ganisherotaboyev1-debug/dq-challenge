@@ -190,6 +190,10 @@ async function load() {
     PVB = true; S = { me: { name: 'Preview', status: 'active' }, bonusLesson: { id: 'L1', open: true, until: '2026-12-25', video: 'lesson1.mp4', done: false, count: 0, points: 0, per: 0.5, min: 5, max: 10 } };
     app.innerHTML = '<div class="card center"><div class="pill">👀 Admin preview · nothing is sent or saved</div></div>' + bonusCard(); return;
   }
+  if (pv === 'shadow' && tg && tg.initData) {
+    S = { me: { name: 'Preview', status: 'active' }, dayNo: 12, soloReq: true, soloDone: false, speak: false };
+    app.innerHTML = '<div class="card center"><div class="pill">👀 Admin preview of Monday (Day 12) · nothing is sent or saved</div></div>' + speakCard() + shadowHtml(); return;
+  }
   if (pv && tg && tg.initData) return previewScreen(Math.max(1, +pv || 1));
   if (!tg || !tg.initData) { app.innerHTML = '<div class="card center mt"><span class="ico i-mascot" style="--s:120px"></span><h2>Open inside Telegram</h2><p class="muted">@reportgirlsbot → Challenge button</p></div>'; return; }
   try { S = await call('state'); } catch (e) { S = { ok:false, error:'server' }; }
@@ -549,8 +553,8 @@ let SP = {};
 const SPQ = new URLSearchParams(location.search);
 function speakCard() {
   if (!S.speak && !S.soloReq) return '';
-  const req = S.soloReq ? '<div style="margin:8px 0;padding:10px 12px;border-radius:12px;font-size:14px;background:' + (S.soloDone ? '#E4F7EA;color:#1D6B3A' : '#FFF3C9;color:#8A6100') + '">' + (S.soloDone ? '✅ Today\'s required solo speaking is done.' : '⚠️ <b>Required today:</b> record yourself speaking for 1+ minute (solo). A day counts only after the quiz AND the solo recording.') + '</div>' : '';
-  if (!S.speak) return '<div class="card mt"><h3>🎙 Solo speaking</h3>' + req + '<button class="btn" onclick="soloStart()">🎙 Record my speaking (solo)</button></div>';
+  const req = S.soloReq ? '<div style="margin:8px 0;padding:10px 12px;border-radius:12px;font-size:14px;background:' + (S.soloDone ? '#E4F7EA;color:#1D6B3A' : '#FFF3C9;color:#8A6100') + '">' + (S.soloDone ? '✅ Today\'s required solo speaking is done.' : (isShadow() ? '⚠️ <b>Required today: SHADOWING.</b> Shadow a 30–60 s clip and record yourself (1+ minute). A day counts only after the quiz AND the shadowing recording.' : '⚠️ <b>Required today:</b> record yourself speaking for 1+ minute (solo). A day counts only after the quiz AND the solo recording.')) + '</div>' : '';
+  if (!S.speak) return '<div class="card mt"><h3>🎙 Solo speaking</h3>' + req + '<button class="btn" onclick="soloStart()">' + (isShadow() ? '🎧 Record my shadowing' : '🎙 Record my speaking (solo)') + '</button></div>';
   return '<div class="card mt"><h3>🎤 Speaking practice · +5 points</h3>' + req + '<p class="muted" style="font-size:14px;margin:6px 0 10px">Practice IELTS Speaking in a live voice call with another member (5+ minutes = +5 points, once a day), or record yourself alone (1+ minute = +5 points, once a day). Recordings are sent to you in the bot; only you and the admin can hear them.</p>' +
     '<button class="btn" onclick="speakStart()">🎤 Find a partner</button>' +
     '<button class="btn ghost" style="margin-top:8px" onclick="soloStart()">🎙 Record my speaking (solo)</button>' +
@@ -615,10 +619,24 @@ async function recUpload(blob, secs, topic, kind, room) {
 
 /* ===== solo ===== */
 let SO = {};
+const SHADOW_DAYS = [12];
+function isShadow() { return (S && SHADOW_DAYS.indexOf(S.dayNo) >= 0) || new URLSearchParams(location.search).get('preview') === 'shadow'; }
+function shadowHtml() {
+  return '<div class="card mt"><b>🎧 Today\'s shadowing task</b><ol style="margin:8px 0 0 18px;padding:0"><li style="margin-bottom:6px">Pick ONE clip of 30–60 seconds with a transcript (TED, BBC 6 Minute English, English with Lucy, Rachel\'s English…).</li><li style="margin-bottom:6px">Listen twice while reading the text. Mark the stress and pauses.</li><li style="margin-bottom:6px">Shadow it slowly, phrase by phrase, then at normal speed with the speaker.</li><li style="margin-bottom:6px">Press record and shadow the clip out loud (1+ minute). Copy the rhythm, stress and melody, not only the words.</li></ol></div>' +
+    '<div class="card mt"><b>🎬 Need a reminder?</b><p class="muted" style="margin:6px 0">Watch the 4-minute bonus lesson on shadowing.</p><button class="btn ghost" onclick="try{tg.openLink(\'https://ganisherotaboyev1-debug.github.io/dq-challenge/shadowing.mp4\')}catch(e){window.open(\'https://ganisherotaboyev1-debug.github.io/dq-challenge/shadowing.mp4\',\'_blank\')}">▶ Watch the lesson</button></div>';
+}
 function soloStop() { clearInterval(SO.tick); try { SO.stream && SO.stream.getTracks().forEach(t => t.stop()); } catch (e) {} SO.stream = null; }
 function soloStart() {
   soloStop(); speakStop(); SO = { cue: CUES[Math.floor(Math.random() * CUES.length)] };
   const cue = SO.cue, p1 = P1[Math.floor(Math.random() * P1.length)];
+  if (isShadow()) {
+    SO.cue = ['Shadowing task', [], []];
+    app.innerHTML = '<div class="card center mt"><div style="font-weight:800">🎧 Shadowing · required today · +5 points</div><p class="muted" style="font-size:13px;margin:6px 0">Record yourself shadowing your clip (at least 1 minute, up to 10). The recording is sent to you in the bot and to the teacher.</p>' +
+      '<div id="sost" style="font-weight:800;margin:8px 0">Ready</div><div id="sotm" style="font-size:40px;font-weight:800">00:00</div>' +
+      '<button class="btn" id="sorec" style="margin-top:10px" onclick="soloRec()">🔴 Start recording</button>' +
+      '<button class="btn ghost" style="margin-top:8px" onclick="soloBack()">← Back</button></div>' + shadowHtml();
+    return;
+  }
   app.innerHTML = '<div class="card center mt"><div style="font-weight:800">🎙 Record my speaking · +5 points</div><p class="muted" style="font-size:13px;margin:6px 0">Answer Part 1, Part 2 and Part 3 below (at least 1 minute, up to 10). Earn +5 points once a day. Your recording is sent to you in the bot; only you and the admin can hear it.</p>' +
     '<div id="sost" style="font-weight:800;margin:8px 0">Ready</div><div id="sotm" style="font-size:40px;font-weight:800">00:00</div>' +
     '<button class="btn" id="sorec" style="margin-top:10px" onclick="soloRec()">🔴 Start recording</button>' +
@@ -644,6 +662,7 @@ async function soloFinish() {
   const b = $('#sorec'); if (b) { b.disabled = true; b.textContent = 'Sending…'; }
   const blob = await recStop(SO.rec); soloStop();
   if (secs < 5 || !blob) { $('#sost').textContent = 'Too short. Try again.'; SO = { cue: SO.cue }; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } return; }
+  if (new URLSearchParams(location.search).get('preview')) { toast('Preview only: nothing was sent'); $('#sost').textContent = 'Preview only: nothing was sent (' + secs + ' s recorded).'; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } SO = { cue: SO.cue }; return; }
   let r; try { r = await recUpload(blob, secs, SO.cue[0], 'solo'); } catch (e) { r = { ok:false }; }
   if (r && r.ok) { haptic('medium'); toast('✅ Sent to you in the bot'); celebrate(r.points ? '+5 points! 🎙' : 'Recorded! 🎙', 'Your recording was sent to you in the bot, ' + ((S && S.me && S.me.name) || '') + '.' + (r.points ? ' ⭐ +5 points' : '')); load(); }
   else { $('#sost').textContent = '❌ Could not send the recording. Try again.'; SO = { cue: SO.cue }; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } }
