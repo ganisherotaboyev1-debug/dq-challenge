@@ -144,7 +144,7 @@ function haptic(t){ try{ tg.HapticFeedback.impactOccurred(t||'light'); }catch(e)
 function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
-const ERR = { auth:'Please open the mini app from the bot.', not_started:'The challenge has not started yet.', rest:'Today is a rest day.',
+const ERR = { mock_closed:'The mock is not open right now.', mock_done:'You already submitted this section.', auth:'Please open the mini app from the bot.', not_started:'The challenge has not started yet.', rest:'Today is a rest day.',
   closed:'The test opens at 05:00.', done:'Today\'s test is done ✅', no_attempts:'No attempts left today.',
   removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_name:'Name must be 2 to 24 characters.',bad_audio:'Could not read the recording.',speak_closed:'Speaking is not open yet.',not_valid:'We could not see handwritten English text on your photo. Write it by hand on paper and take a clear photo.',bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', bonus_closed:'The bonus lesson is closed now.', bad_count:'Choose 5 to 10 sentences.', no_writing:'No writing task today.' };
 
@@ -189,6 +189,10 @@ async function load() {
   if (pv === 'bonus' && tg && tg.initData) {
     PVB = true; S = { me: { name: 'Preview', status: 'active' }, bonusLesson: { id: 'L1', open: true, until: '2026-12-25', video: 'lesson1.mp4', done: false, count: 0, points: 0, per: 0.5, min: 5, max: 10 } };
     app.innerHTML = '<div class="card center"><div class="pill">👀 Admin preview · nothing is sent or saved</div></div>' + bonusCard(); return;
+  }
+  if (pv === 'mock' && tg && tg.initData) {
+    S = { me: { name: 'Preview', status: 'active' }, mockLR: { open: true } };
+    app.innerHTML = '<div class="card center"><div class="pill">👀 Admin preview · nothing is sent or saved</div></div>' + mockCard(); return;
   }
   if (pv === 'shadow' && tg && tg.initData) {
     S = { me: { name: 'Preview', status: 'active' }, dayNo: 12, soloReq: true, soloDone: false, speak: false };
@@ -289,6 +293,7 @@ function home() {
     '</div>' +
     '<div class="card">' + todayHtml + '</div>' +
     bonusCard() +
+    mockCard() +
     (S.writing && S.open && S.me.status === 'active' ? ((S.writing.done || (r && r.passed) || S.attemptsLeft <= 0) ? writeCard() : '<div class="card mt muted">🔒 <b>✍️ Writing</b>: unlocks after you finish the quiz.</div>') : '') +
     (S.admin ? adminCard() : '') +
     speakCard() +
@@ -615,6 +620,58 @@ async function recUpload(blob, secs, topic, kind, room) {
   if (!blob || blob.size < 2000) return { ok:false, error:'empty' };
   const du = await blobToDataURL(blob);
   return call('speakrec', { audio: du, seconds: secs, topic, kind, room: room || '' });
+}
+
+
+/* ===== Mock (answer sheet, Listening + Reading) ===== */
+const MKDEF = {
+  L: { name: 'Listening', n: 41, mc: [1,2,3,4,5,22,23,24,25,32,33,37,38,39,40,41], let: [11,12,13] , hint: { 11: 'Q11–13: write the THREE letters you ticked (any order), one in each box.' } },
+  R: { name: 'Reading', n: 40, mc: [23,24,25], let: [9,10,11,12,13,14,15,26,27,28,36,37,38,39,40], yn: [16,17,18,19,20,21,22], hint: { 26: 'Q26–28: write the THREE letters you chose (any order), one in each box.' } }
+};
+let MK = { sec: 'L', ans: { L: {}, R: {} } };
+try { const o = JSON.parse(localStorage.getItem('dq_mock1') || 'null'); if (o && o.ans) MK.ans = o.ans; } catch (e) {}
+function mkSave() { try { localStorage.setItem('dq_mock1', JSON.stringify({ ans: MK.ans })); } catch (e) {} }
+function mockCard() {
+  const M = S.mockLR; if (!M || !S.me || S.me.status !== 'active') return '';
+  if (!M.open && !M.L && !M.R) return '';
+  const st = k => M[k] ? '<span class="pill ok">✅ ' + M[k].raw + '/' + M[k].total + ' · band ~' + M[k].band + '</span>' : '<span class="pill warn">To do</span>';
+  return '<div class="card mt"><h3>📝 Mock test · Listening + Reading</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Open the test files from your teacher (PDF + audio), take the test, and type your answers on the answer sheet here. Answers are checked automatically. One submission per section.</p>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">🎧 Listening ' + st('L') + '</div><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">📖 Reading ' + st('R') + '</div>' +
+    (M.open ? '<button class="btn" onclick="mockOpen()">Open the answer sheet</button>' : '') + '</div>';
+}
+function mockOpen(sec) {
+  if (sec) MK.sec = sec; const M = S.mockLR, d = MKDEF[MK.sec];
+  const done = M && M[MK.sec];
+  let h = '<div class="card mt"><div style="display:flex;gap:8px"><button class="btn ' + (MK.sec === 'L' ? '' : 'ghost') + '" style="flex:1" onclick="mockOpen(\'L\')">🎧 Listening</button><button class="btn ' + (MK.sec === 'R' ? '' : 'ghost') + '" style="flex:1" onclick="mockOpen(\'R\')">📖 Reading</button></div>' +
+    '<p class="muted" style="font-size:13px;margin:10px 0 0">' + (MK.sec === 'L' ? 'Play the audio once, as in the real exam. For completion questions write NO MORE THAN THREE WORDS (or the number).' : 'Write answers exactly as asked. For Yes/No/Not Given use the buttons. Letters: one capital letter per box.') + '</p></div>';
+  if (done) h += '<div class="card mt center"><span class="pill ok">✅ ' + d.name + ' submitted: ' + done.raw + '/' + done.total + ' · band ~' + done.band + '</span></div>';
+  else {
+    h += '<div class="card mt">';
+    for (let n = 1; n <= d.n; n++) {
+      const v = MK.ans[MK.sec][n] || '';
+      if (d.hint && d.hint[n]) h += '<div class="muted" style="font-size:12px;margin:10px 0 4px">' + d.hint[n] + '</div>';
+      let c;
+      if (d.mc && d.mc.indexOf(n) >= 0) c = ['A','B','C','D'].map(L => '<button class="btn ' + (v === L ? '' : 'ghost') + '" style="padding:8px 14px;margin:0 6px 0 0" onclick="mockSet(' + n + ',\'' + L + '\')">' + L + '</button>').join('');
+      else if (d.yn && d.yn.indexOf(n) >= 0) c = [['YES','Yes'],['NO','No'],['NOT GIVEN','Not given']].map(o => '<button class="btn ' + (v === o[0] ? '' : 'ghost') + '" style="padding:8px 10px;margin:0 6px 0 0;font-size:13px" onclick="mockSet(' + n + ',\'' + o[0] + '\')">' + o[1] + '</button>').join('');
+      else if (d.let && d.let.indexOf(n) >= 0) c = '<input maxlength="1" value="' + esc(v) + '" oninput="this.value=this.value.toUpperCase();mockSet(' + n + ',this.value,1)" style="width:56px;text-align:center;padding:10px;border:2px solid #E4DAFF;border-radius:12px;font:800 18px Nunito,sans-serif">';
+      else c = '<input value="' + esc(v) + '" oninput="mockSet(' + n + ',this.value,1)" placeholder="Answer" style="width:100%;padding:10px;border:2px solid #E4DAFF;border-radius:12px;font:700 16px Nunito,sans-serif;box-sizing:border-box">';
+      h += '<div style="display:flex;gap:10px;align-items:center;margin:8px 0"><b style="min-width:28px">' + n + '</b><div style="flex:1">' + c + '</div></div>';
+    }
+    h += '<button class="btn block mt" id="mksend" onclick="mockSend()">Submit ' + d.name + '</button><p class="muted" style="font-size:12px;margin-top:8px">Your answers are saved on this phone while you work. After you submit, this section is final.</p></div>';
+  }
+  app.innerHTML = h + '<button class="btn ghost block mt" onclick="load()">← Back</button>';
+}
+function mockSet(n, v, quiet) { MK.ans[MK.sec][n] = v; mkSave(); if (!quiet) mockOpen(); }
+async function mockSend() {
+  const d = MKDEF[MK.sec], a = []; let empty = 0;
+  for (let n = 1; n <= d.n; n++) { const v = (MK.ans[MK.sec][n] || '').trim(); a.push(v); if (!v) empty++; }
+  if (new URLSearchParams(location.search).get('preview')) return toast('Preview only: nothing was sent');
+  if (empty > 0 && !confirm(empty + ' questions are empty. Submit anyway? You cannot change it later.')) return;
+  const b = $('#mksend'); b.disabled = true; b.textContent = 'Checking…';
+  const r = await call('mocklr', { section: MK.sec, answers: a });
+  if (!r.ok) { b.disabled = false; b.textContent = 'Submit ' + d.name; return toast(ERR[r.error] || r.error); }
+  haptic('medium'); S.mockLR = S.mockLR || {}; S.mockLR[MK.sec] = { raw: r.raw, total: r.total, band: r.band };
+  celebrate(d.name + ' done! ' + (MK.sec === 'L' ? '🎧' : '📖'), r.raw + '/' + r.total + ' correct · about band ' + r.band + '. Well done, ' + ((S && S.me && S.me.name) || '') + '!'); mockOpen();
 }
 
 /* ===== solo ===== */
