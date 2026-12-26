@@ -623,57 +623,100 @@ async function recUpload(blob, secs, topic, kind, room) {
 }
 
 
-/* ===== Mock (answer sheet, Listening + Reading) ===== */
-const MKDEF = {
-  L: { name: 'Listening', n: 41, mc: [1,2,3,4,5,22,23,24,25,32,33,37,38,39,40,41], let: [11,12,13] , hint: { 11: 'Q11–13: write the THREE letters you ticked (any order), one in each box.' } },
-  R: { name: 'Reading', n: 40, mc: [23,24,25], let: [9,10,11,12,13,14,15,26,27,28,36,37,38,39,40], yn: [16,17,18,19,20,21,22], hint: { 26: 'Q26–28: write the THREE letters you chose (any order), one in each box.' } }
-};
-let MK = { sec: 'L', ans: { L: {}, R: {} } };
-try { const o = JSON.parse(localStorage.getItem('dq_mock1') || 'null'); if (o && o.ans) MK.ans = o.ans; } catch (e) {}
-function mkSave() { try { localStorage.setItem('dq_mock1', JSON.stringify({ ans: MK.ans })); } catch (e) {} }
+/* ===== Mock (Listening + Reading, original content) ===== */
+let MKD = null, MK = { sec: 'L', ans: { L: {}, R: {} }, played: {} };
+try { const o = JSON.parse(localStorage.getItem('dq_mock2') || 'null'); if (o) { MK.ans = o.ans || MK.ans; MK.played = o.played || {}; } } catch (e) {}
+function mkSave() { try { localStorage.setItem('dq_mock2', JSON.stringify({ ans: MK.ans, played: MK.played })); } catch (e) {} }
 function mockCard() {
   const M = S.mockLR; if (!M || !S.me || S.me.status !== 'active') return '';
   if (!M.open && !M.L && !M.R) return '';
   const st = k => M[k] ? '<span class="pill ok">✅ ' + M[k].raw + '/' + M[k].total + ' · band ~' + M[k].band + '</span>' : '<span class="pill warn">To do</span>';
-  return '<div class="card mt"><h3>📝 Mock test · Listening + Reading</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Open the test files from your teacher (PDF + audio), take the test, and type your answers on the answer sheet here. Answers are checked automatically. One submission per section.</p>' +
+  return '<div class="card mt"><h3>📝 Mock test · Listening + Reading</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Full mock: 4 listening sections (audio plays once) and 3 reading passages, 40 questions each. Answers are checked automatically. One submission per section. Use headphones and a quiet place.</p>' +
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">🎧 Listening ' + st('L') + '</div><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">📖 Reading ' + st('R') + '</div>' +
-    (M.open ? '<button class="btn" onclick="mockOpen()">Open the answer sheet</button>' : '') + '</div>';
+    (M.open ? '<button class="btn" onclick="mockOpen()">Open the mock</button>' : '') + '</div>';
 }
-function mockOpen(sec) {
-  if (sec) MK.sec = sec; const M = S.mockLR, d = MKDEF[MK.sec];
-  const done = M && M[MK.sec];
-  let h = '<div class="card mt"><div style="display:flex;gap:8px"><button class="btn ' + (MK.sec === 'L' ? '' : 'ghost') + '" style="flex:1" onclick="mockOpen(\'L\')">🎧 Listening</button><button class="btn ' + (MK.sec === 'R' ? '' : 'ghost') + '" style="flex:1" onclick="mockOpen(\'R\')">📖 Reading</button></div>' +
-    '<p class="muted" style="font-size:13px;margin:10px 0 0">' + (MK.sec === 'L' ? 'Play the audio once, as in the real exam. For completion questions write NO MORE THAN THREE WORDS (or the number).' : 'Write answers exactly as asked. For Yes/No/Not Given use the buttons. Letters: one capital letter per box.') + '</p></div>';
-  if (done) h += '<div class="card mt center"><span class="pill ok">✅ ' + d.name + ' submitted: ' + done.raw + '/' + done.total + ' · band ~' + done.band + '</span></div>';
-  else {
-    h += '<div class="card mt">';
-    for (let n = 1; n <= d.n; n++) {
-      const v = MK.ans[MK.sec][n] || '';
-      if (d.hint && d.hint[n]) h += '<div class="muted" style="font-size:12px;margin:10px 0 4px">' + d.hint[n] + '</div>';
-      let c;
-      if (d.mc && d.mc.indexOf(n) >= 0) c = ['A','B','C','D'].map(L => '<button class="btn ' + (v === L ? '' : 'ghost') + '" style="padding:8px 14px;margin:0 6px 0 0" onclick="mockSet(' + n + ',\'' + L + '\')">' + L + '</button>').join('');
-      else if (d.yn && d.yn.indexOf(n) >= 0) c = [['YES','Yes'],['NO','No'],['NOT GIVEN','Not given']].map(o => '<button class="btn ' + (v === o[0] ? '' : 'ghost') + '" style="padding:8px 10px;margin:0 6px 0 0;font-size:13px" onclick="mockSet(' + n + ',\'' + o[0] + '\')">' + o[1] + '</button>').join('');
-      else if (d.let && d.let.indexOf(n) >= 0) c = '<input maxlength="1" value="' + esc(v) + '" oninput="this.value=this.value.toUpperCase();mockSet(' + n + ',this.value,1)" style="width:56px;text-align:center;padding:10px;border:2px solid #E4DAFF;border-radius:12px;font:800 18px Nunito,sans-serif">';
-      else c = '<input value="' + esc(v) + '" oninput="mockSet(' + n + ',this.value,1)" placeholder="Answer" style="width:100%;padding:10px;border:2px solid #E4DAFF;border-radius:12px;font:700 16px Nunito,sans-serif;box-sizing:border-box">';
-      h += '<div style="display:flex;gap:10px;align-items:center;margin:8px 0"><b style="min-width:28px">' + n + '</b><div style="flex:1">' + c + '</div></div>';
-    }
-    h += '<button class="btn block mt" id="mksend" onclick="mockSend()">Submit ' + d.name + '</button><p class="muted" style="font-size:12px;margin-top:8px">Your answers are saved on this phone while you work. After you submit, this section is final.</p></div>';
-  }
+async function mockOpen(sec) {
+  if (sec) MK.sec = sec;
+  if (!MKD) { app.innerHTML = '<div class="loader"><div class="muted">Loading mock…</div></div>'; try { MKD = await (await fetch('mockdata.json?t=' + Date.now())).json(); } catch (e) { app.innerHTML = '<div class="card mt center">Could not load the mock. Check your internet and try again.<button class="btn mt" onclick="load()">Back</button></div>'; return; } }
+  const M = S.mockLR, done = M && M[MK.sec];
+  let h = '<div class="card mt"><div style="display:flex;gap:8px"><button class="btn ' + (MK.sec === 'L' ? '' : 'ghost') + '" style="flex:1" onclick="mockOpen(\'L\')">🎧 Listening</button><button class="btn ' + (MK.sec === 'R' ? '' : 'ghost') + '" style="flex:1" onclick="mockOpen(\'R\')">📖 Reading</button></div></div>';
+  if (done) h += '<div class="card mt center"><span class="pill ok">✅ ' + (MK.sec === 'L' ? 'Listening' : 'Reading') + ' submitted: ' + done.raw + '/' + done.total + ' · band ~' + done.band + '</span></div>';
+  else h += (MK.sec === 'L' ? mkListening() : mkReading()) + '<button class="btn block mt" id="mksend" onclick="mockSend()">Submit ' + (MK.sec === 'L' ? 'Listening' : 'Reading') + '</button><p class="muted" style="font-size:12px;margin:8px 0 0">Answers are saved on this phone while you work. After you submit, this section is final.</p>';
   app.innerHTML = h + '<button class="btn ghost block mt" onclick="load()">← Back</button>';
 }
-function mockSet(n, v, quiet) { MK.ans[MK.sec][n] = v; mkSave(); if (!quiet) mockOpen(); }
+function mkItem(g, it) {
+  const v = MK.ans[MK.sec][it.n] || '', n = it.n; let c;
+  const btn = (val, lab) => '<button class="btn ' + (v === val ? '' : 'ghost') + '" style="padding:8px 12px;margin:0 6px 6px 0;font-size:14px" onclick="mockSet(' + n + ',\'' + val + '\')">' + lab + '</button>';
+  if (g.type === 'tfng') c = btn('true', 'True') + btn('false', 'False') + btn('not given', 'Not given');
+  else if (g.type === 'yn') c = btn('yes', 'Yes') + btn('no', 'No') + btn('not given', 'Not given');
+  else if (g.type === 'mc') c = it.o.map((o, i) => { const L = 'abcd'[i]; return '<div onclick="mockSet(' + n + ',\'' + L + '\')" style="padding:8px 10px;margin:4px 0;border:2px solid ' + (v === L ? '#8B6CF0' : '#E4DAFF') + ';border-radius:12px;background:' + (v === L ? '#F0EAFF' : '#fff') + ';font-size:14px"><b>' + L.toUpperCase() + '</b> ' + esc(o) + '</div>'; }).join('');
+  else if (g.type === 'match') c = '<select onchange="mockSet(' + n + ',this.value,1)" style="padding:10px;border:2px solid #E4DAFF;border-radius:12px;font:700 15px Nunito,sans-serif"><option value="">Choose…</option>' + ['i','ii','iii','iv','v','vi','vii','viii','ix'].map(x => '<option value="' + x + '"' + (v === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>';
+  else if (g.type === 'letter') c = '<select onchange="mockSet(' + n + ',this.value,1)" style="padding:10px;border:2px solid #E4DAFF;border-radius:12px;font:700 15px Nunito,sans-serif"><option value="">Choose…</option>' + g.opts.split('').map(x => '<option value="' + x.toLowerCase() + '"' + (v === x.toLowerCase() ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>';
+  else c = '<input value="' + esc(v) + '" oninput="mockSet(' + n + ',this.value,1)" placeholder="Answer" style="width:100%;padding:10px;border:2px solid #E4DAFF;border-radius:12px;font:700 16px Nunito,sans-serif;box-sizing:border-box">';
+  const showQ = !(g.summary) ;
+  return '<div style="margin:12px 0"><div style="font-size:14px;margin-bottom:6px"><b>' + n + '</b> ' + (showQ ? esc(it.q).replace(/______/g, '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>') : 'Answer for gap ' + n) + '</div>' + c + '</div>';
+}
+function mkGroup(g) {
+  return '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #eee"><b>' + esc(g.title) + '</b><p class="muted" style="font-size:13px;margin:4px 0 6px">' + esc(g.inst) + '</p>' +
+    (g.heads ? '<div style="background:#F6F2FF;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:6px">' + g.heads.map(x => '<div>' + esc(x) + '</div>').join('') + '</div>' : '') +
+    (g.head ? '<div style="font-weight:800;text-align:center;margin:6px 0">' + esc(g.head) + '</div>' : '') +
+    (g.summary ? '<div style="background:#F6F2FF;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:6px">' + esc(g.summary).replace(/\((\d+)\) ______/g, '<b>($1)</b> <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>') + '</div>' : '') +
+    g.items.map(it => mkItem(g, it)).join('') + '</div>';
+}
+function mkReading() {
+  return MKD.R.passages.map(ps => {
+    const gs = MKD.R.groups.filter(g => g.p === ps.id);
+    return '<div class="card mt"><b>Reading Passage ' + ps.id + ' · Questions ' + ps.range + '</b><div style="font-size:17px;font-weight:800;margin:8px 0">' + esc(ps.title) + '</div>' +
+      ps.paras.map(p => '<p style="font-size:14px;line-height:1.5;margin:8px 0"><b>' + p[0] + '</b>&nbsp; ' + esc(p[1]) + '</p>').join('') + gs.map(mkGroup).join('') + '</div>';
+  }).join('');
+}
+function mkListening() {
+  return '<div class="card mt"><div style="font-size:14px">🎧 Each recording plays <b>once</b>. Press play when you are ready. You cannot pause or replay it, as in the real test. Answer while you listen.</div></div>' +
+    MKD.L.sections.map(sc => '<div class="card mt"><b>' + esc(sc.title) + ' · Questions ' + sc.range + '</b>' +
+      (MK.played[sc.id] ? '<div class="muted" style="font-size:13px;margin:8px 0">✔ Audio played.</div>' : '<button class="btn block" id="mkpl' + sc.id + '" style="margin:10px 0" onclick="mkPlay(' + sc.id + ')">▶ Play section ' + sc.id + '</button>') +
+      sc.groups.map(mkGroup).join('') + '</div>').join('');
+}
+let MKA = null, MKV = null;
+function mkVoices() {
+  const vs = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^en/i.test(v.lang));
+  const fem = /female|samantha|karen|moira|tessa|serena|susan|zira|hazel|fiona|victoria|kate|google uk english female|aria|jenny/i, mal = /\bmale\b|daniel|alex|fred|oliver|george|david|mark|ryan|guy|google uk english male|arthur/i;
+  const F = vs.find(v => fem.test(v.name) && !/\bmale\b/i.test(v.name.replace(/female/ig, ''))), M = vs.find(v => mal.test(v.name) && !/female/i.test(v.name));
+  const any = vs.find(v => /en-(gb|us)/i.test(v.lang)) || vs[0];
+  return { F: F || any, M: M || any, same: !F || !M || F === M };
+}
+function mkPlay(id) {
+  const b = $('#mkpl' + id);
+  if (!window.speechSynthesis) return toast('This device cannot play audio. Open the app in Chrome.');
+  if (MKA) return toast('Another recording is playing.');
+  const sc = MKD.L.sections.find(s => s.id === id); let lines;
+  try { lines = JSON.parse(decodeURIComponent(escape(atob(sc.tts)))); } catch (e) { return toast('Audio error.'); }
+  const V = mkVoices(); MKA = 1; MK.played[id] = 1; mkSave(); speechSynthesis.cancel();
+  b.disabled = true; b.textContent = '🔊 Playing… (once only)';
+  let i = 0;
+  const done = () => { MKA = null; b.textContent = '✔ Audio played'; };
+  const next = () => {
+    if (i >= lines.length) return done();
+    const [sp, tx] = lines[i++], u = new SpeechSynthesisUtterance(tx), v = V[sp] || V.F;
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+    u.rate = 0.92; if (V.same) u.pitch = sp === 'M' ? 0.7 : 1.2;
+    u.onend = () => setTimeout(next, sp === 'N' ? 400 : 650); u.onerror = () => setTimeout(next, 100);
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
+function mockSet(n, v, quiet) { MK.ans[MK.sec][n] = v; mkSave(); if (!quiet) { const y = window.scrollY; mockOpen().then(() => window.scrollTo(0, y)); } }
 async function mockSend() {
-  const d = MKDEF[MK.sec], a = []; let empty = 0;
-  for (let n = 1; n <= d.n; n++) { const v = (MK.ans[MK.sec][n] || '').trim(); a.push(v); if (!v) empty++; }
+  const a = []; let empty = 0;
+  for (let n = 1; n <= 40; n++) { const v = String(MK.ans[MK.sec][n] || '').trim(); a.push(v); if (!v) empty++; }
   if (new URLSearchParams(location.search).get('preview')) return toast('Preview only: nothing was sent');
   if (empty > 0 && !confirm(empty + ' questions are empty. Submit anyway? You cannot change it later.')) return;
   const b = $('#mksend'); b.disabled = true; b.textContent = 'Checking…';
   const r = await call('mocklr', { section: MK.sec, answers: a });
-  if (!r.ok) { b.disabled = false; b.textContent = 'Submit ' + d.name; return toast(ERR[r.error] || r.error); }
+  if (!r.ok) { b.disabled = false; b.textContent = 'Submit'; return toast(ERR[r.error] || r.error); }
   haptic('medium'); S.mockLR = S.mockLR || {}; S.mockLR[MK.sec] = { raw: r.raw, total: r.total, band: r.band };
-  celebrate(d.name + ' done! ' + (MK.sec === 'L' ? '🎧' : '📖'), r.raw + '/' + r.total + ' correct · about band ' + r.band + '. Well done, ' + ((S && S.me && S.me.name) || '') + '!'); mockOpen();
+  celebrate((MK.sec === 'L' ? 'Listening' : 'Reading') + ' done! ' + (MK.sec === 'L' ? '🎧' : '📖'), r.raw + '/' + r.total + ' correct · about band ' + r.band + '. Well done, ' + ((S && S.me && S.me.name) || '') + '!'); mockOpen();
 }
-
 /* ===== solo ===== */
 let SO = {};
 const SHADOW_FROM = 12;
