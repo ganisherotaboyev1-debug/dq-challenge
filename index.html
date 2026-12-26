@@ -673,18 +673,20 @@ function mkReading() {
 function mkListening() {
   return '<div class="card mt"><div style="font-size:14px">🎧 Each recording plays <b>once</b>. Press play when you are ready. You cannot pause or replay it, as in the real test. Answer while you listen.</div></div>' +
     MKD.L.sections.map(sc => '<div class="card mt"><b>' + esc(sc.title) + ' · Questions ' + sc.range + '</b>' +
-      (MK.played[sc.id] ? '<div class="muted" style="font-size:13px;margin:8px 0">✔ Audio played.</div>' : '<button class="btn block" id="mkpl' + sc.id + '" style="margin:10px 0" onclick="mkPlay(' + sc.id + ')">▶ Play section ' + sc.id + '</button>') +
+      ((MK.played[sc.id] && !PREVMK) ? '<div class="muted" style="font-size:13px;margin:8px 0">✔ Audio played.</div>' : '<button class="btn block" id="mkpl' + sc.id + '" style="margin:10px 0" onclick="mkPlay(' + sc.id + ')">▶ Play section ' + sc.id + '</button>') +
       sc.groups.map(mkGroup).join('') + '</div>').join('');
 }
+const PREVMK = !!new URLSearchParams(location.search).get('preview');
 let MKA = null;
 function mkPlay(id) {
   const b = $('#mkpl' + id); if (MKA) return toast('Another recording is playing.');
   const sc = MKD.L.sections.find(s => s.id === id);
-  MKA = new Audio(sc.audio); MK.played[id] = 1; mkSave();
-  b.disabled = true; b.textContent = '🔊 Playing… (once only)';
-  MKA.onended = () => { MKA = null; b.textContent = '✔ Audio played'; };
-  MKA.onerror = () => { MKA = null; MK.played[id] = 0; mkSave(); b.disabled = false; b.textContent = '▶ Play section ' + id + ' (retry)'; toast('Could not load the audio. Try again.'); };
-  MKA.play().catch(() => { MKA = null; MK.played[id] = 0; mkSave(); b.disabled = false; b.textContent = '▶ Play section ' + id; toast('Tap play again.'); });
+  MKA = new Audio(sc.audio);
+  b.disabled = true; b.textContent = '⏳ Loading…';
+  MKA.onplaying = () => { if (!PREVMK) { MK.played[id] = 1; mkSave(); } b.textContent = PREVMK ? '🔊 Playing (preview: replay allowed)' : '🔊 Playing… (once only)'; };
+  MKA.onended = () => { MKA = null; b.textContent = PREVMK ? '▶ Play again (preview)' : '✔ Audio played'; b.disabled = !!PREVMK ? false : true; };
+  MKA.onerror = () => { MKA = null; b.disabled = false; b.textContent = '▶ Play section ' + id + ' (retry)'; toast('Could not load the audio. Try again.'); };
+  MKA.play().catch(() => { MKA = null; b.disabled = false; b.textContent = '▶ Play section ' + id; toast('Tap play again.'); });
 }
 function mockSet(n, v, quiet) { MK.ans[MK.sec][n] = v; mkSave(); if (!quiet) { const y = window.scrollY; mockOpen().then(() => window.scrollTo(0, y)); } }
 async function mockSend() {
