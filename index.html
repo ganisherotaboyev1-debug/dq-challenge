@@ -619,8 +619,8 @@ async function recUpload(blob, secs, topic, kind, room) {
 
 /* ===== solo ===== */
 let SO = {};
-const SHADOW_DAYS = [12];
-function isShadow() { return (S && SHADOW_DAYS.indexOf(S.dayNo) >= 0) || new URLSearchParams(location.search).get('preview') === 'shadow'; }
+const SHADOW_FROM = 12;
+function isShadow() { return (S && S.dayNo >= SHADOW_FROM) || new URLSearchParams(location.search).get('preview') === 'shadow'; }
 function shadowHtml() {
   return '<div class="card mt"><b>🎧 Today\'s shadowing task</b><ol style="margin:8px 0 0 18px;padding:0"><li style="margin-bottom:6px">Pick ONE clip of 30–60 seconds with a transcript (TED, BBC 6 Minute English, English with Lucy, Rachel\'s English…).</li><li style="margin-bottom:6px">Listen twice while reading the text. Mark the stress and pauses.</li><li style="margin-bottom:6px">Shadow it slowly, phrase by phrase, then at normal speed with the speaker.</li><li style="margin-bottom:6px">Press record and shadow the clip out loud (1+ minute). Copy the rhythm, stress and melody, not only the words.</li></ol></div>' +
     '<div class="card mt"><b>🎬 Need a reminder?</b><p class="muted" style="margin:6px 0">Watch the 4-minute bonus lesson on shadowing.</p><button class="btn ghost" onclick="try{tg.openLink(\'https://ganisherotaboyev1-debug.github.io/dq-challenge/shadowing.mp4\')}catch(e){window.open(\'https://ganisherotaboyev1-debug.github.io/dq-challenge/shadowing.mp4\',\'_blank\')}">▶ Watch the lesson</button></div>';
