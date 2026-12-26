@@ -690,6 +690,7 @@ function mkPlay(id) {
   if (MKA) return toast('Another recording is playing.');
   const sc = MKD.L.sections.find(s => s.id === id); let lines;
   try { lines = JSON.parse(decodeURIComponent(escape(atob(sc.tts)))); } catch (e) { return toast('Audio error.'); }
+  lines = lines.flatMap(l => (l[1].match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) || [l[1]]).map(t => [l[0], t.trim()]).filter(x => x[1]));
   const V = mkVoices(); MKA = 1; MK.played[id] = 1; mkSave(); speechSynthesis.cancel();
   b.disabled = true; b.textContent = '🔊 Playing… (once only)';
   let i = 0;
@@ -699,7 +700,7 @@ function mkPlay(id) {
     const [sp, tx] = lines[i++], u = new SpeechSynthesisUtterance(tx), v = V[sp] || V.F;
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
     u.rate = 0.92; if (V.same) u.pitch = sp === 'M' ? 0.7 : 1.2;
-    u.onend = () => setTimeout(next, sp === 'N' ? 400 : 650); u.onerror = () => setTimeout(next, 100);
+    u.onend = () => setTimeout(next, i < lines.length && lines[i][0] === sp ? 250 : 700); u.onerror = () => setTimeout(next, 100);
     speechSynthesis.speak(u);
   };
   next();
