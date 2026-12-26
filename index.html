@@ -630,7 +630,7 @@ function mkSave() { try { localStorage.setItem('dq_mock2', JSON.stringify({ ans:
 function mockCard() {
   const M = S.mockLR; if (!M || !S.me || S.me.status !== 'active') return '';
   if (!M.open && !M.L && !M.R) return '';
-  const st = k => M[k] ? '<span class="pill ok">✅ ' + M[k].raw + '/' + M[k].total + ' · band ~' + M[k].band + '</span>' : '<span class="pill warn">To do</span>';
+  const st = k => M[k] ? '<span class="pill ok">✅ Submitted</span>' : '<span class="pill warn">To do</span>';
   return '<div class="card mt"><h3>📝 Mock test · Listening + Reading</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Full mock: 4 listening sections (audio plays once) and 3 reading passages, 40 questions each. Answers are checked automatically. One submission per section. Use headphones and a quiet place.</p>' +
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">🎧 Listening ' + st('L') + '</div><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">📖 Reading ' + st('R') + '</div>' +
     (M.open ? '<button class="btn" onclick="mockOpen()">Open the mock</button>' : '') + '</div>';
@@ -640,7 +640,7 @@ async function mockOpen(sec) {
   if (!MKD) { app.innerHTML = '<div class="loader"><div class="muted">Loading mock…</div></div>'; try { MKD = await (await fetch('mockdata.json?t=' + Date.now())).json(); } catch (e) { app.innerHTML = '<div class="card mt center">Could not load the mock. Check your internet and try again.<button class="btn mt" onclick="load()">Back</button></div>'; return; } }
   const M = S.mockLR, done = M && M[MK.sec];
   let h = '<div class="card mt"><div style="display:flex;gap:8px"><button class="btn ' + (MK.sec === 'L' ? '' : 'ghost') + '" style="flex:1" onclick="mockOpen(\'L\')">🎧 Listening</button><button class="btn ' + (MK.sec === 'R' ? '' : 'ghost') + '" style="flex:1" onclick="mockOpen(\'R\')">📖 Reading</button></div></div>';
-  if (done) h += '<div class="card mt center"><span class="pill ok">✅ ' + (MK.sec === 'L' ? 'Listening' : 'Reading') + ' submitted: ' + done.raw + '/' + done.total + ' · band ~' + done.band + '</span></div>';
+  if (done) h += '<div class="card mt center"><span class="pill ok">✅ ' + (MK.sec === 'L' ? 'Listening' : 'Reading') + ' submitted. Results will be shared by your teacher.</span></div>';
   else h += (MK.sec === 'L' ? mkListening() : mkReading()) + '<button class="btn block mt" id="mksend" onclick="mockSend()">Submit ' + (MK.sec === 'L' ? 'Listening' : 'Reading') + '</button><p class="muted" style="font-size:12px;margin:8px 0 0">Answers are saved on this phone while you work. After you submit, this section is final.</p>';
   app.innerHTML = h + '<button class="btn ghost block mt" onclick="load()">← Back</button>';
 }
@@ -697,8 +697,8 @@ async function mockSend() {
   const b = $('#mksend'); b.disabled = true; b.textContent = 'Checking…';
   const r = await call('mocklr', { section: MK.sec, answers: a });
   if (!r.ok) { b.disabled = false; b.textContent = 'Submit'; return toast(ERR[r.error] || r.error); }
-  haptic('medium'); S.mockLR = S.mockLR || {}; S.mockLR[MK.sec] = { raw: r.raw, total: r.total, band: r.band };
-  celebrate((MK.sec === 'L' ? 'Listening' : 'Reading') + ' done! ' + (MK.sec === 'L' ? '🎧' : '📖'), r.raw + '/' + r.total + ' correct · about band ' + r.band + '. Well done, ' + ((S && S.me && S.me.name) || '') + '!'); mockOpen();
+  haptic('medium'); S.mockLR = S.mockLR || {}; S.mockLR[MK.sec] = { done: 1 };
+  celebrate((MK.sec === 'L' ? 'Listening' : 'Reading') + ' done! ' + (MK.sec === 'L' ? '🎧' : '📖'), 'Your answers were received. Results will be shared by your teacher. Well done, ' + ((S && S.me && S.me.name) || '') + '!'); mockOpen();
 }
 /* ===== solo ===== */
 let SO = {};
