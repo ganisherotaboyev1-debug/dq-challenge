@@ -693,7 +693,7 @@ async function mockSend() {
   const a = []; let empty = 0;
   for (let n = 1; n <= 40; n++) { const v = String(MK.ans[MK.sec][n] || '').trim(); a.push(v); if (!v) empty++; }
   if (new URLSearchParams(location.search).get('preview')) return toast('Preview only: nothing was sent');
-  if (empty > 0 && !confirm(empty + ' questions are empty. Submit anyway? You cannot change it later.')) return;
+  if (empty > 0 && !(await confirmBox(empty + ' questions are empty. Submit anyway? You cannot change it later.'))) return;
   const b = $('#mksend'); b.disabled = true; b.textContent = 'Checking…';
   const r = await call('mocklr', { section: MK.sec, answers: a });
   if (!r.ok) { b.disabled = false; b.textContent = 'Submit'; return toast(ERR[r.error] || r.error); }
