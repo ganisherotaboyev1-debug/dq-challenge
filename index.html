@@ -706,7 +706,31 @@ const SHADOW_FROM = 12;
 function isShadow() { return (S && S.dayNo >= SHADOW_FROM) || new URLSearchParams(location.search).get('preview') === 'shadow'; }
 function shadowHtml() {
   return '<div class="card mt"><b>🎧 Today\'s shadowing task</b><ol style="margin:8px 0 0 18px;padding:0"><li style="margin-bottom:6px">Pick ONE clip of 30–60 seconds with a transcript (TED, BBC 6 Minute English, English with Lucy, Rachel\'s English…).</li><li style="margin-bottom:6px">Listen twice while reading the text. Mark the stress and pauses.</li><li style="margin-bottom:6px">Shadow it slowly, phrase by phrase, then at normal speed with the speaker.</li><li style="margin-bottom:6px">Press record and shadow the clip out loud (1+ minute). Copy the rhythm, stress and melody, not only the words.</li></ol></div>' +
-    '<div class="card mt"><b>🎬 Need a reminder?</b><p class="muted" style="margin:6px 0">Watch the 4-minute bonus lesson on shadowing.</p><button class="btn ghost" onclick="try{tg.openLink(\'https://ganisherotaboyev1-debug.github.io/dq-challenge/shadowing.mp4\')}catch(e){window.open(\'https://ganisherotaboyev1-debug.github.io/dq-challenge/shadowing.mp4\',\'_blank\')}">▶ Watch the lesson</button></div>';
+    shadowVidCard();
+}
+const SV = { w: 0, max: 0, last: 0, sent: false };
+function shadowVidCard() {
+  const done = S && S.shadowVid, prev = new URLSearchParams(location.search).get('preview');
+  return '<div class="card mt" id="svcard"><b>🎬 Bonus lesson: shadowing (optional)</b><p class="muted" style="margin:6px 0" id="svnote">' + (done ? '✅ You watched it to the end. +8 points received.' : 'Watch the whole 4-minute lesson to the end and get <b>+8 points</b>. Only a full watch counts, you cannot skip ahead.') + '</p>' +
+    '<video id="svvid" src="shadowing.mp4" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000" ontimeupdate="svTick(this)" onseeking="svSeek(this)" onended="svEnd(this)"></video></div>';
+}
+function svTick(v) {
+  if (v.seeking || v.paused) { SV.last = v.currentTime; return; }
+  const d = v.currentTime - SV.last;
+  if (d > 0 && d < 1.5) SV.w += d;
+  SV.last = v.currentTime; if (v.currentTime > SV.max) SV.max = v.currentTime;
+}
+function svSeek(v) { if (v.currentTime > SV.max + 1.5) { v.currentTime = SV.max; } SV.last = v.currentTime; }
+async function svEnd(v) {
+  if (SV.sent || (S && S.shadowVid)) return;
+  const need = Math.max(30, (v.duration || 264) * 0.95);
+  const note = document.getElementById('svnote');
+  if (SV.w < need) { if (note) note.textContent = 'You skipped part of the video. Watch it from start to end to get the points.'; return; }
+  if (new URLSearchParams(location.search).get('preview') && !new URLSearchParams(location.search).get('real')) { if (note) note.textContent = 'Preview: watched fully (' + Math.round(SV.w) + ' s). Nothing sent.'; return; }
+  SV.sent = true;
+  let r; try { r = await call('shadowwatch', { secs: Math.round(SV.w) }); } catch (e) { r = null; }
+  if (r && r.ok) { if (S) S.shadowVid = true; haptic('medium'); if (note) note.textContent = '✅ You watched it to the end. +8 points received.'; celebrate(r.points ? '+8 points! 🎬' : 'Already counted', 'Thanks for watching the whole lesson.'); load(); }
+  else { SV.sent = false; if (note) note.textContent = '❌ Could not save. Play the end of the video again.'; }
 }
 function soloStop() { clearInterval(SO.tick); try { SO.stream && SO.stream.getTracks().forEach(t => t.stop()); } catch (e) {} SO.stream = null; }
 function soloStart() {
