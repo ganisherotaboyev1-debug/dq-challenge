@@ -745,7 +745,7 @@ async function soloFinish() {
   const b = $('#sorec'); if (b) { b.disabled = true; b.textContent = 'Sending…'; }
   const blob = await recStop(SO.rec); soloStop();
   if (secs < 5 || !blob) { $('#sost').textContent = 'Too short. Try again.'; SO = { cue: SO.cue }; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } return; }
-  if (new URLSearchParams(location.search).get('preview')) { toast('Preview only: nothing was sent'); $('#sost').textContent = 'Preview only: nothing was sent (' + secs + ' s recorded).'; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } SO = { cue: SO.cue }; return; }
+  if (new URLSearchParams(location.search).get('preview') && !new URLSearchParams(location.search).get('real')) { toast('Preview only: nothing was sent'); $('#sost').textContent = 'Preview only: nothing was sent (' + secs + ' s recorded).'; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } SO = { cue: SO.cue }; return; }
   let r; try { r = await recUpload(blob, secs, SO.cue[0], 'solo'); } catch (e) { r = { ok:false }; }
   if (r && r.ok) { haptic('medium'); toast('✅ Sent to you in the bot'); celebrate(r.points ? '+5 points! 🎙' : 'Recorded! 🎙', 'Your recording was sent to you in the bot, ' + ((S && S.me && S.me.name) || '') + '.' + (r.points ? ' ⭐ +5 points' : '')); load(); }
   else { $('#sost').textContent = '❌ Could not send the recording. Try again.'; SO = { cue: SO.cue }; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } }
