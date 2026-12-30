@@ -295,6 +295,7 @@ function home() {
     '<div class="card">' + todayHtml + '</div>' +
     bonusCard() +
     mockCard() +
+    fbCard() +
     (S.writing && S.open && (S.me.status === 'active' || S.me.status === 'trial') ? ((S.writing.done || (r && r.passed) || S.attemptsLeft <= 0) ? writeCard() : '<div class="card mt muted">🔒 <b>✍️ Writing</b>: unlocks after you finish the quiz.</div>') : '') +
     (S.admin ? adminCard() : '') +
     speakCard() +
@@ -835,6 +836,30 @@ async function speakEnd() {
   if (blob && s >= 20) { toast('Sending your recording to the bot…'); try { await recUpload(blob, s, cue ? cue[0] : '', 'call', demo ? '' : room); } catch (e) {} }
   load();
 }
+
+let FB = { rating: 0, join: '' };
+function fbCard() {
+  if (!S.trial || S.fbDone) return '';
+  const r = S.todayResult;
+  const ready = S.trial.phase === 'after' || (S.trial.day === 3 && ((r && r.passed) || S.attemptsLeft <= 0));
+  if (!ready) return '';
+  const stars = [1,2,3,4,5].map(n => '<span class="fbs" id="fbs' + n + '" onclick="fbRate(' + n + ')" style="font-size:30px;cursor:pointer;opacity:.35">⭐</span>').join('');
+  const opt = (v, t) => '<button class="btn ghost" id="fbj_' + v + '" onclick="fbJoin(\'' + v + '\')">' + t + '</button> ';
+  return '<div class="card mt"><b>📝 Your feedback</b><p class="muted" style="margin:6px 0">It takes 1 minute and helps us a lot.</p>' +
+    '<div style="margin:8px 0">' + stars + '</div>' +
+    '<textarea id="fbl" rows="2" maxlength="800" placeholder="What did you like?" style="width:100%;border-radius:12px;padding:8px;margin-bottom:6px"></textarea>' +
+    '<textarea id="fbi" rows="2" maxlength="800" placeholder="What was hard or should be better?" style="width:100%;border-radius:12px;padding:8px;margin-bottom:6px"></textarea>' +
+    '<div class="muted" style="margin:6px 0">Would you join the main challenge?</div>' + opt('yes','Yes') + opt('maybe','Maybe') + opt('no','No') +
+    '<div style="margin-top:10px"><button class="btn" onclick="fbSend()">Send feedback</button></div></div>';
+}
+function fbRate(n) { FB.rating = n; for (let i = 1; i <= 5; i++) { const e = document.getElementById('fbs' + i); if (e) e.style.opacity = i <= n ? '1' : '.35'; } }
+function fbJoin(v) { FB.join = v; ['yes','maybe','no'].forEach(x => { const e = document.getElementById('fbj_' + x); if (e) e.style.outline = x === v ? '2px solid #6C54BE' : 'none'; }); }
+async function fbSend() {
+  if (!FB.rating) { toast('Please choose a rating ⭐'); return; }
+  let r; try { r = await call('feedback', { rating: FB.rating, liked: document.getElementById('fbl').value, improve: document.getElementById('fbi').value, join: FB.join }); } catch (e) { r = { ok: false }; }
+  if (r && r.ok) { S.fbDone = true; toast('Thank you! 💜'); home(); } else toast('Could not send, try again');
+}
+
 function card(icon, title, sub, actions) {
   return '<div class="today" style="margin:0"><span class="ico i-' + icon + '"></span><div class="meta"><h3>' + esc(title) + '</h3><div class="muted" style="font-size:14px;margin:4px 0 10px">' + esc(sub) + '</div>' + actions + '</div></div>';
 }
