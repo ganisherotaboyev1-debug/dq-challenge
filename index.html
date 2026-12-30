@@ -316,6 +316,7 @@ async function saveName() {
   if (!r.ok) return toast(ERR[r.error] || r.error);
   haptic('light'); toast('✅ Name saved'); load();
 }
+function openUrl(u) { try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
 function openLink() { const u = S.task.link; try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
 function writeCard() {
   const w = S.writing;
@@ -872,6 +873,7 @@ function gateScreen() {
   app.innerHTML = '<div class="card"><div class="qtop"><span class="ico i-' + Q.skill + '"></span><div><div class="pill">Step ' + (cur + 1) + ' of ' + ps.length + '</div><h3 style="margin-top:4px">' + esc(q.sec) + '</h3></div></div>' +
     '<p class="muted" style="font-size:14px">' + n + ' questions in this part.</p>' + steps +
     (cur === 0 && S.task.link ? '<button class="btn ghost mt" onclick="openLink()">🎧 Watch / listen first</button> ' : '') +
+    (q.plink ? '<button class="btn ghost mt" onclick="openUrl(\'' + q.plink + '\')">🎧 Listen to the podcast</button> ' : '') +
     '<button class="btn block mt" onclick="' + (q.cards ? 'flash(0,false)' : 'gate=false;renderQ()') + '">' + (q.cards ? 'Study the flashcards' : 'Start this part') + '</button></div>';
 }
 function flash(i, back) {
