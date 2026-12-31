@@ -214,7 +214,7 @@ function home() {
   } else if (S.today < S.start) {
     todayHtml = card('clock', 'Day 1: ' + fmt(S.start), 'You are registered ✅ Get ready!', '');
   } else if (!S.dayNo) {
-    todayHtml = S.trial ? (S.trial.phase === 'before' ? card('clock', 'Free trial starts 31 Dec', 'Day 1 opens on 31 Dec at 05:00. Get ready! 🔥', '') : card('review', 'Trial finished 🎉', 'Thank you for trying it! To continue in the main challenge, message the admin.', '')) : card('review', 'Sunday: rest day', 'New task tomorrow. Enjoy your rest! 🌿', '');
+    todayHtml = S.trial ? (S.trial.phase === 'before' ? card('clock', 'Free trial starts 1 Jan', 'Day 1 opens on 1 Jan at 05:00. Get ready! 🔥', '') : card('review', 'Trial finished 🎉', 'Thank you for trying it! To continue in the main challenge, message the admin.', '')) : card('review', 'Sunday: rest day', 'New task tomorrow. Enjoy your rest! 🌿', '');
   } else if (S.me.status !== 'active' && S.me.status !== 'trial') {
     todayHtml = card('clock', 'You have been removed', 'Message the admin to rejoin.', '');
   } else if (r && r.passed) {
@@ -289,7 +289,7 @@ function home() {
     '<div class="grid">' +
       tile('t1', 'streak', 'Streak', s.streak, 'days in a row') +
       tile('t2', 'trophy', 'Points', s.points, s.mp ? '📝 incl. −' + s.mp + ' (no mock test)' : s.bonus ? '⭐ incl. +' + s.bonus + ' mock bonus' : 'quiz 10 · writing 5') +
-      (S.trial ? tile('t3', 'review', 'Trial day', (S.dayNo || 0) + '/3', '31 Dec – 2 Jan') : tile('t3', 'freeze', 'Freezes', s.freezesLeft, 'left this month')) +
+      (S.trial ? tile('t3', 'review', 'Trial day', (S.dayNo || 0) + '/3', '1 Jan – 3 Jan') : tile('t3', 'freeze', 'Freezes', s.freezesLeft, 'left this month')) +
       tile('t4', 'review', 'Rank', s.rank ? '#' + s.rank : '—', S.trial ? 'in trial' : 'in group') +
     '</div>' +
     '<div class="card">' + todayHtml + '</div>' +
