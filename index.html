@@ -889,6 +889,12 @@ function introFor(i) {
   for (let k = i; k >= 0 && Q.questions[k].sec === q.sec; k--) if (Q.questions[k].intro) return Q.questions[k].intro;
   return i === 0 ? Q.intro : '';
 }
+function plinkFor(i) {
+  const q = Q.questions[i];
+  if (!q.sec) return '';
+  for (let k = i; k >= 0 && Q.questions[k].sec === q.sec; k--) if (Q.questions[k].plink) return Q.questions[k].plink;
+  return '';
+}
 function partList() { const o = []; Q.questions.forEach(x => { if (x.sec && o.indexOf(x.sec) < 0) o.push(x.sec); }); return o; }
 function gateScreen() {
   const q = Q.questions[qi], ps = partList(), cur = ps.indexOf(q.sec);
@@ -920,6 +926,7 @@ function renderQ() {
     '<div class="dots">' + dots + '</div>' +
     (q.sec ? '<div class="pill mt">' + esc(q.sec) + '</div>' : '') +
     (introFor(qi) ? '<div class="passage mt">' + esc(introFor(qi)) + '</div>' : '') +
+    (plinkFor(qi) ? '<button class="btn mt" onclick="openUrl(\'' + plinkFor(qi) + '\')">🎧 Listen to the podcast</button>' : '') +
     '<div class="muted" style="font-weight:800;font-size:13px">Question ' + (qi + 1) + '/' + Q.questions.length + '</div>' +
     '<div class="q">' + q.q + '</div>' +
     q.options.map((o, i) => '<button class="opt' + (PV ? (i === q.a ? ' right' : '') : (answers[qi] === i ? ' sel' : '')) + '" onclick="' + (PV ? '' : 'pick(' + i + ')') + '">' + (PV && i === q.a ? '✅ ' : '') + esc(o) + '</button>').join('') +
