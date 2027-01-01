@@ -881,8 +881,16 @@ async function startQuiz() {
   app.innerHTML = '<div class="loader"><span class="ico i-' + S.task.skill + '"></span><div class="muted">Preparing questions…</div></div>';
   PV = null; Q = await call('task');
   if (!Q.ok) { toast(ERR[Q.error] || Q.error); return load(); }
-  answers = new Array(Q.questions.length).fill(null); qi = 0; gate = !!Q.questions[0].sec; renderQ();
+  answers = new Array(Q.questions.length).fill(null); qi = 0; gate = !!Q.questions[0].sec;
+  const sv = progLoad();
+  if (sv && sv.n === Q.questions.length && sv.h === progHash()) { answers = sv.a; qi = Math.min(sv.i || 0, Q.questions.length - 1); gate = false; toast('Continuing where you stopped ▶️'); }
+  renderQ();
 }
+function progKey() { let u = ''; try { u = tg.initDataUnsafe.user.id; } catch (e) {} return 'dq_prog_' + u + '_' + (S && S.today) + '_' + (S && S.dayNo); }
+function progHash() { return String((Q.questions[0].q || '').length) + ':' + String((Q.questions[Q.questions.length - 1].q || '').length); }
+function progSave() { if (PV || !Q) return; try { localStorage.setItem(progKey(), JSON.stringify({ a: answers, i: qi, n: Q.questions.length, h: progHash() })); } catch (e) {} }
+function progLoad() { try { return JSON.parse(localStorage.getItem(progKey())); } catch (e) { return null; } }
+function progClear() { try { localStorage.removeItem(progKey()); } catch (e) {} }
 function introFor(i) {
   const q = Q.questions[i];
   if (!q.sec) return Q.intro || '';
@@ -936,13 +944,14 @@ function renderQ() {
       '<button class="btn block" id="nx" ' + (answers[qi] == null && !PV ? 'disabled' : '') + ' onclick="next()">' + (qi === Q.questions.length - 1 ? (PV ? 'Finish' : 'Submit') : 'Next') + '</button>' +
     '</div></div>';
 }
-function pick(i){ answers[qi] = i; haptic(); renderQ(); }
+function pick(i){ answers[qi] = i; progSave(); haptic(); renderQ(); }
 async function next() {
   if (PV && qi === Q.questions.length - 1) return previewEnd();
-  if (qi < Q.questions.length - 1) { qi++; gate = !!(Q.questions[qi].sec && Q.questions[qi].sec !== Q.questions[qi - 1].sec); return renderQ(); }
+  if (qi < Q.questions.length - 1) { qi++; progSave(); gate = !!(Q.questions[qi].sec && Q.questions[qi].sec !== Q.questions[qi - 1].sec); return renderQ(); }
   const b = $('#nx'); b.disabled = true; b.textContent = 'Checking…';
   const r = await call('submit', { answers });
   if (!r.ok) { toast(ERR[r.error] || r.error); return load(); }
+  progClear();
   try { tg.HapticFeedback.notificationOccurred(r.passed ? 'success' : 'error'); } catch (e) {}
   result(r);
   if (r.passed) celebrate('Congratulations, ' + ((S && S.me && S.me.name) || '') + '! 🎉', 'You passed the quiz (' + r.score + '/' + r.total + '). One last step: your writing.');
