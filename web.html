@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Web · Girlhood Challenge</title>
+<link rel="icon" href="https://d8j0ntlcm91z4.cloudfront.net/user_3KjO0S0Ad1qkhox8G2Hv1c3n3QJ/hf_20261214_113904_05788960-4f53-45e1-855f-da59468e7fe1.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ECE6FB; --card:#FBF9FF; --ink:#2E2550; --muted:#7D74A0; --brand:#8B6CF0; --brand2:#A58BFF;
+  --lav:#E8E0FF; --pink:#FFE2EA; --yel:#FFF1D2; --blu:#E2EBFF; --grn:#DFF5E7; --red:#FF8FA3;
+  --r:22px; --sh:0 10px 24px rgba(108,84,190,.14), inset 0 1px 0 rgba(255,255,255,.9);
+  --sprite:url('https://d2ol7oe51mr4n9.cloudfront.net/user_3KjO0S0Ad1qkhox8G2Hv1c3n3QJ/26fe7d67-d226-42d6-87f4-9a277234422e.webp');
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,sans-serif}
+body{padding:14px 14px calc(24px + env(safe-area-inset-bottom));min-height:100vh;
+  background:radial-gradient(120% 60% at 0% 0%,#F6F2FF 0,transparent 60%),var(--bg)}
+.wrap{max-width:520px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.2px}
+.muted{color:var(--muted)}
+.ico{display:inline-block;width:var(--s,44px);height:var(--s,44px);background-image:var(--sprite);
+  background-size:calc(var(--s,44px)*4) calc(var(--s,44px)*3);background-repeat:no-repeat;flex:none}
+.i-mascot{background-position:0 0}
+.i-vocab{background-position:calc(var(--s,44px)*-1) 0}
+.i-reading{background-position:calc(var(--s,44px)*-2) 0}
+.i-grammar{background-position:calc(var(--s,44px)*-3) 0}
+.i-listening{background-position:0 calc(var(--s,44px)*-1)}
+.i-colloc{background-position:calc(var(--s,44px)*-1) calc(var(--s,44px)*-1)}
+.i-review{background-position:calc(var(--s,44px)*-2) calc(var(--s,44px)*-1)}
+.i-streak{background-position:calc(var(--s,44px)*-3) calc(var(--s,44px)*-1)}
+.i-freeze{background-position:0 calc(var(--s,44px)*-2)}
+.i-clock{background-position:calc(var(--s,44px)*-1) calc(var(--s,44px)*-2)}
+.i-trophy{background-position:calc(var(--s,44px)*-2) calc(var(--s,44px)*-2)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#D9CCFF 0%,#EADFFF 60%,#F4EEFF 100%);
+  padding:18px 18px 18px 132px;min-height:168px;display:flex;flex-direction:column;justify-content:center}
+.hero .ico{position:absolute;left:4px;bottom:-6px;--s:132px}
+.hero h1{font-size:22px}
+.hero p{margin:4px 0 12px;font-size:14px;color:#5D5288}
+.tybox{font:600 20px/1.9 ui-monospace,Menlo,monospace;background:#F5F1FF;border-radius:14px;padding:14px;margin-top:12px;min-height:150px;word-break:break-word}.tyw{color:#9a92b8}.tycur{background:#E4DAFF;border-radius:6px;padding:0 2px}.tyok{color:#2e7d32}.tybad{color:#e53935;text-decoration:underline}.tyto{color:#6b5bd1}
+.btn{appearance:none;border:0;border-radius:999px;padding:12px 18px;font:800 15px Nunito,sans-serif;color:#fff;
+  background:linear-gradient(180deg,var(--brand2),var(--brand));box-shadow:0 6px 14px rgba(139,108,240,.35),inset 0 1px 0 rgba(255,255,255,.4);cursor:pointer}
+.btn:disabled{opacity:.5;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--brand);box-shadow:0 4px 10px rgba(139,108,240,.15)}
+.btn.block{width:100%;padding:15px}
+
+/* tiles */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.tile{border-radius:20px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px}
+.tile .ico{--s:40px}
+.tile .lbl{font-size:13px;font-weight:700;color:#5D5288}
+.tile .val{font-size:26px;font-weight:900;line-height:1}
+.tile .sub{font-size:12px;color:var(--muted)}
+.t1{background:var(--pink)} .t2{background:var(--lav)} .t3{background:var(--blu)} .t4{background:var(--yel)}
+
+/* today */
+.today{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.today .ico{--s:64px}
+.today .meta{flex:1;min-width:0}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--lav);color:var(--brand)}
+.pill.ok{background:var(--grn);color:#2D9C5A} .pill.warn{background:var(--pink);color:#D3496A}
+
+/* week chart */
+.chart{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bar .s{font-size:11px;font-weight:800;color:var(--muted);height:14px;line-height:14px;white-space:nowrap}
+.bar .tr{position:relative;width:100%;max-width:36px;height:96px;border-radius:14px;background:#EFEAFB;overflow:hidden;box-shadow:inset 0 2px 4px rgba(108,84,190,.08)}
+.bar .tr i{position:absolute;left:0;right:0;bottom:0;display:block;border-radius:12px;background:#E6E0F7}
+.bar .d{font-size:12px;font-weight:800;color:var(--muted)}
+.bar.today .d{color:#fff;background:var(--brand);border-radius:10px;padding:1px 8px}
+.b-passed .tr i{background:linear-gradient(180deg,#B9A3FF,#8B6CF0)}
+.b-freeze .tr i{background:linear-gradient(180deg,#CFE3FF,#8FB6FF)}
+.b-missed .tr i{background:linear-gradient(180deg,#FFC3CF,#FF8FA3)}
+.b-tried .tr i{background:linear-gradient(180deg,#FFE3A6,#FFC761)}
+.b-open .tr i{background:repeating-linear-gradient(45deg,#E1D8FF 0 6px,#EFEAFB 6px 12px)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--muted);font-weight:700}
+.legend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+
+/* board */
+.row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px dashed #E4DDF8}
+.row:last-child{border:0}
+.rank{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:13px;background:var(--lav);color:var(--brand)}
+.row.me{background:#F3EEFF;border-radius:14px}
+.row .n{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .p{font-size:13px;color:var(--muted);font-weight:700}
+.bd{display:none;margin:0 4px 8px 38px;padding:8px 12px;background:#F8F5FF;border-radius:12px;font-size:13px}.bd.open{display:block}.bdl{display:flex;justify-content:space-between;padding:3px 0}.bdl b{color:var(--brand)}.bdt{border-top:1px dashed #D9CFF5;margin-top:4px;padding-top:6px;font-weight:800}
+.row:has(+.bd){border-bottom:0}
+
+/* banner */
+.banner{margin-top:14px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#B9A3FF,#8B6CF0);color:#fff}
+.banner .ico{--s:56px}
+.banner b{font-size:16px} .banner small{opacity:.9}
+
+/* quiz */
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.qtop .ico{--s:48px}
+.dots{display:flex;gap:6px;margin:6px 0 14px}
+.dots i{flex:1;height:8px;border-radius:9px;background:#E3DCF7}
+.dots i.on{background:var(--brand)}
+.passage{font-size:15px;line-height:1.55;max-height:340px;white-space:pre-line;overflow:auto;background:#F6F3FF;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.q{font-size:18px;font-weight:800;line-height:1.35;margin:4px 0 14px}
+.opt{display:block;width:100%;text-align:left;border:2px solid #E6E0F7;background:#fff;border-radius:16px;padding:14px;margin:0 0 10px;
+  font:700 16px Nunito,sans-serif;color:var(--ink);cursor:pointer;transition:.15s}
+.opt.sel{border-color:var(--brand);background:#F3EEFF;box-shadow:0 4px 12px rgba(139,108,240,.18)}
+.opt.right{border-color:#5BC489;background:#ECFAF1} .opt.wrong{border-color:var(--red);background:#FFF0F3}
+.score{font-size:54px;font-weight:900;text-align:center;margin:6px 0}
+.why{font-size:13px;color:var(--muted);margin:-4px 0 12px 4px}
+.center{text-align:center}
+.mt{margin-top:14px}
+.hide{display:none!important}
+.loader{display:grid;place-items:center;height:70vh;gap:12px}
+.loader .ico{--s:120px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;z-index:9}
+
+/* ===== DESKTOP LAYOUT (web.html only) ===== */
+@media (min-width:900px){
+ body{background:#F1ECFB}
+ .wrap{max-width:1180px;padding:24px 32px}
+ #app{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+ #app>*{margin-top:0!important}
+ #app>.hero,#app>.grid,#app>.banner,#app>div:first-child{grid-column:1/-1}
+ #app>.grid{grid-template-columns:repeat(4,1fr)}
+ #app>.card:only-child,#app>.loader{grid-column:1/-1;max-width:760px;width:100%;margin:0 auto!important}
+ .btn.block{max-width:420px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="loader"><span class="ico i-mascot"></span><div class="muted">Loading…</div></div>
+</div>
+
+<script>
+// ===== CONFIG: paste your Apps Script /exec URL =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbwEffd4MpwOc8jkS5Ao0fvoiMTXNWf5D8aJ9LIxidMsuxwPmFiczhiLN83NbDsqgdM3/exec';
+// ====================================================
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#ECE6FB'); tg.setBackgroundColor('#ECE6FB'); } catch (e) {} }
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const SK = { vocab:'Vocabulary', reading:'Reading', grammar:'Grammar', listening:'Listening', colloc:'Collocations', review:'Mixed review' };
+let S = null, Q = null, answers = [], qi = 0, gate = false;
+
+async function call(action, extra) {
+  const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, initData: tg ? tg.initData : '' }, extra || {})) });
+  return res.json();
+}
+function haptic(t){ try{ tg.HapticFeedback.impactOccurred(t||'light'); }catch(e){} }
+function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
+const ERR = { mock_closed:'The mock is not open right now.', mock_done:'You already submitted this section.', auth:'Please open the mini app from the bot.', not_started:'The challenge has not started yet.', rest:'Today is a rest day.',
+  closed:'The test opens at 05:00.', done:'Today\'s test is done ✅', no_attempts:'No attempts left today.',
+  removed:'You have been removed from the challenge. Message the admin.', no_freezes:'No freeze days left this month.', server:'Server error, please try again.', bad_name:'Name must be 2 to 24 characters.',bad_audio:'Could not read the recording.',speak_closed:'Speaking is not open yet.',not_valid:'We could not see handwritten English text on your photo. Write it by hand on paper and take a clear photo.',bad_image:'Could not read that photo. Try another one.',upload:'Upload failed, try again.',too_short:'Please write at least 30 words.', already:'You already submitted today\'s writing.', bonus_closed:'The bonus lesson is closed now.', bad_count:'Choose 5 to 10 sentences.', no_writing:'No writing task today.' };
+
+function openUrl(u) { try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
+let PV = null;
+async function previewScreen(day) {
+  app.innerHTML = '<div class="loader"><span class="ico i-mascot"></span><div class="muted">Loading preview…</div></div>';
+  let r; try { r = await call('preview', { day }); } catch (e) { r = { ok:false, error:'server' }; }
+  if (!r.ok) { app.innerHTML = '<div class="card center mt"><h2>😕</h2><p>' + esc(ERR[r.error] || r.error) + '</p></div>'; return; }
+  PV = r;
+  S = S || {}; S.task = { link: r.link, skill: r.skill };
+  Q = { skill: r.skill, skillName: r.skillName, title: r.title, intro: r.intro || '', questions: r.questions };
+  answers = r.questions.map(q => q.a); qi = 0; gate = !!r.questions[0].sec; renderQ();
+}
+function pvNav() {
+  if (!PV) return '';
+  const qs = Q.questions, secs = [];
+  qs.forEach((q, i) => { if (q.sec && !secs.some(x => x.sec === q.sec)) secs.push({ sec: q.sec, i }); });
+  const b = (t, f) => '<button class="btn ghost" style="padding:6px 10px;margin:0 6px 6px 0;font-size:13px" onclick="' + f + '">' + t + '</button>';
+  let h = '<div id="pvnav" class="card" style="margin-bottom:10px;padding:10px 12px"><div class="muted" style="font-size:12px;margin-bottom:6px">👀 Preview: everything is unlocked, jump anywhere</div>';
+  secs.forEach(x => { h += b(esc(x.sec.replace(/ \(watch first\)/, '')), 'qi=' + x.i + ';gate=true;renderQ()'); const q = qs[x.i]; if (q.cards) h += b('🃏 Flashcards', 'qi=' + x.i + ';flash(0,false)'); });
+  if (!secs.length) h += b('Questions', 'qi=0;gate=false;renderQ()');
+  h += b('✍️ Writing', 'previewEnd()') + '<div style="margin-top:2px">';
+  for (let d = 1; d <= 12; d++) h += '<button class="btn ' + (d === PV.day ? '' : 'ghost') + '" style="padding:4px 9px;margin:0 4px 4px 0;font-size:12px" onclick="previewScreen(' + d + ')">' + d + '</button>';
+  return h + '</div></div>';
+}
+new MutationObserver(() => { if (PV && !document.getElementById('pvnav') && app.firstElementChild) app.insertAdjacentHTML('afterbegin', pvNav()); }).observe(app, { childList: true });
+function previewEnd() {
+  const chips = Array.from({ length: 12 }, (_, i) => '<button class="btn ' + (i + 1 === PV.day ? '' : 'ghost') + '" style="padding:6px 12px;margin:0 6px 6px 0" onclick="previewScreen(' + (i + 1) + ')">' + (i + 1) + '</button>').join('');
+  app.innerHTML = '<div class="card"><div class="pill">👀 Preview · Day ' + PV.day + '</div><h3 class="mt">✍️ Last step: Writing (+5 points)</h3>' +
+    (PV.writing ? '<p class="muted" style="font-size:14px">' + esc(PV.writing) + '</p><p class="muted" style="font-size:13px">Members write by hand on paper and upload up to 5 photos in one submission (one-time).</p><button class="btn ghost" disabled>📷 Add photo (up to 5)</button>' + wtypeBlock() : '<p class="muted">No writing task on this day yet.</p>') +
+    '<div class="mt" style="border-top:1px solid #eee;padding-top:12px"><h3>🎙 Next step: Speaking (solo) · +5 points · required</h3><p class="muted" style="font-size:14px">Members record themselves speaking for 1+ minute (Part 1 warm-up, Part 2 cue card, Part 3 questions). The recording is sent to them in the bot. Example for this day:</p>' +
+      (() => { const cu = cueFor('day' + PV.day), p1 = p1For('day' + PV.day); return '<p style="font-size:14px"><b>Part 1 · ' + esc(p1[0]) + ':</b> ' + esc(p1[1][0]) + '</p><p style="font-size:14px"><b>Part 2 · ' + esc(cu[0]) + '</b></p><ul style="margin:0 0 6px 18px;padding:0;font-size:14px">' + cu[1].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>'; })() +
+      '<button class="btn ghost" disabled>🔴 Start recording</button></div>' +
+    '<button class="btn block mt" onclick="celebrate(\'Congratulations, \' + ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || \'Student\') + \'! 🎉\', \'Preview of the celebration members see.\')">🎆 Test the celebration</button>' +
+    '<button class="btn ghost block mt" onclick="previewScreen(' + PV.day + ')">↺ Restart this day</button></div>' +
+    typeCard() +
+    '<div class="card mt"><div class="muted" style="font-size:13px">Other days:</div><div class="mt">' + chips + '</div></div>';
+}
+async function load() {
+  const pv = new URLSearchParams(location.search).get('preview');
+  if (pv === 'bonus' && tg && tg.initData) {
+    PVB = true; S = { me: { name: 'Preview', status: 'active' }, bonusLesson: { id: 'L1', open: true, until: '2026-12-25', video: 'lesson1.mp4', done: false, count: 0, points: 0, per: 0.5, min: 5, max: 10 } };
+    app.innerHTML = '<div class="card center"><div class="pill">👀 Admin preview · nothing is sent or saved</div></div>' + bonusCard(); return;
+  }
+  if (pv === 'mock' && tg && tg.initData) {
+    S = { me: { name: 'Preview', status: 'active' }, mockLR: { open: true } };
+    app.innerHTML = '<div class="card center"><div class="pill">👀 Admin preview · nothing is sent or saved</div></div>' + mockCard(); return;
+  }
+  if (pv === 'shadow' && tg && tg.initData) {
+    S = { me: { name: 'Preview', status: 'active' }, dayNo: 12, soloReq: true, soloDone: false, speak: false };
+    app.innerHTML = '<div class="card center"><div class="pill">👀 Admin preview of Monday (Day 12) · nothing is sent or saved</div></div>' + speakCard() + shadowHtml(); return;
+  }
+  if (pv && tg && tg.initData) return previewScreen(Math.max(1, +pv || 1));
+  if (!tg || !tg.initData) { app.innerHTML = '<div class="card center mt"><span class="ico i-mascot" style="--s:120px"></span><h2>Open inside Telegram</h2><p class="muted">@reportgirlsbot → Challenge button</p></div>'; return; }
+  try { S = await call('state'); } catch (e) { S = { ok:false, error:'server' }; }
+  if (!S.ok) { app.innerHTML = '<div class="card center mt"><h2>😕</h2><p>'+esc(ERR[S.error]||S.error)+'</p><button class="btn" onclick="load()">Try again</button></div>'; return; }
+  home();
+  if (SPQ.get('speak') === '1' && S.speak && !window.__spd) { window.__spd = 1; speakStart(); }
+}
+
+function home() {
+  const s = S.stats, t = S.task, r = S.todayResult;
+  let todayHtml = '';
+  if (!S.start) {
+    todayHtml = card('clock', 'Challenge starting soon', 'You are registered ✅ The Day 1 date will be announced in the group.', '');
+  } else if (S.today < S.start) {
+    todayHtml = card('clock', 'Day 1: ' + fmt(S.start), 'You are registered ✅ Get ready!', '');
+  } else if (!S.dayNo) {
+    todayHtml = S.trial ? (S.trial.phase === 'before' ? card('clock', 'Free trial starts 1 Jan', 'Day 1 opens on 1 Jan at 05:00. Get ready! 🔥', '') : card('review', 'Trial finished 🎉', 'Thank you for trying it! To continue in the main challenge, message the admin.', '')) : card('review', 'Sunday: rest day', 'New task tomorrow. Enjoy your rest! 🌿', '');
+  } else if (S.me.status !== 'active' && S.me.status !== 'trial') {
+    todayHtml = card('clock', 'You have been removed', 'Message the admin to rejoin.', '');
+  } else if (r && r.passed) {
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'Done! Score: ' + r.best + '/' + (S.total || 5), '<span class="pill ok">✅ Done</span> ' + (S.task.link ? '<button class="btn ghost" onclick="openLink()">🎧 Watch / listen again</button> ' : ''));
+  } else if (S.frozenToday) {
+    todayHtml = card('freeze', 'Frozen today', 'This day does not count as missed.', '<span class="pill">❄️ Frozen</span>');
+  } else if (!S.open) {
+    todayHtml = card('clock', t.skillName + ': ' + t.title, (S.trial ? 'Trial hours: ' + S.opensAt + ':00–' + S.trial.closeHour + ':00 (Tashkent).' : 'The test opens at ' + S.opensAt + ':00.'), '');
+  } else if (S.attemptsLeft <= 0) {
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, 'No attempts left. Best score: ' + (r ? r.best : 0) + '/' + (S.total || 5), '<span class="pill warn">Not passed</span> ' + (S.task.link ? '<button class="btn ghost" onclick="openLink()">🎧 Watch / listen again</button> ' : ''));
+  } else {
+    todayHtml = card(t.skill, t.skillName + ': ' + t.title, S.total + ' questions · at least ' + S.passMark + ' correct · ' + S.attemptsLeft + ' attempts left',
+      (S.task.link ? '<button class="btn ghost" onclick="openLink()">🎧 Watch / listen</button> ' : '') +
+      '<button class="btn" onclick="startQuiz()">Start</button>' +
+      (s.freezesLeft > 0 && !S.trial ? ' <button class="btn ghost" onclick="freeze()">❄️ Freeze</button>' : ''));
+  }
+
+  const warn = (S.start && s.missedInRow >= 1 && S.me.status === 'active' && !(r && r.passed) && !S.frozenToday)
+    ? '<div class="card mt" style="background:#FFF0F3"><b>⚠️ You have missed ' + s.missedInRow + ' day(s) in a row.</b><div class="muted" style="font-size:13px">At 3 days you will be removed from the group. Do today\'s task!</div></div>' : '';
+
+  const needNote = S.week.filter(w => w.need && w.need.length).map(w => {
+    const what = w.need.map(x => x === 'solo' ? 'solo speaking (1+ min)' : 'typing (3+ min)').join(' and ');
+    return '<div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:#FFF6E0;font-size:13px">' + (w.date === S.today ? '⏳ <b>Today</b>: quiz passed, still to do: <b>' + what + '</b>. The day counts only when all parts are done.' : '⚠️ <b>' + w.label + '</b>: quiz passed, but <b>' + what + '</b> was missing, so the day was not counted.') + '</div>';
+  }).join('');
+  const bars = S.week.map(w => {
+    const tot = w.total || 5, ratio = w.score != null ? Math.min(1, w.score / tot) : 0;
+    const fill = w.status === 'passed' || w.status === 'tried' ? Math.max(12, Math.round(ratio * 100)) :
+                 w.status === 'missed' ? 12 : w.status === 'freeze' ? 40 : w.status === 'open' ? 30 : 0;
+    const top = w.status === 'passed' || w.status === 'tried' || (w.status === 'missed' && w.need && w.need.length) ? w.score + '/' + tot + (w.need && w.need.length ? (w.need.indexOf('solo') >= 0 ? ' 🎤' : ' ⌨️') : '') :
+                w.status === 'missed' ? '✕' : w.status === 'freeze' ? '❄️' : w.status === 'open' ? 'today' : '';
+    return '<div class="bar b-' + w.status + (w.date === S.today ? ' today' : '') + '"><div class="s">' + top + '</div><div class="tr"><i style="height:' + fill + '%"></i></div><div class="d">' + w.label + '</div></div>';
+  }).join('');
+
+  const medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+  const bdHtml = b => {
+    const d = b.bd || {}; const L = [];
+    const add = (ico, txt, n, pts) => { if (pts) L.push('<div class="bdl"><span>' + ico + ' ' + txt + (n > 1 ? ' ×' + n : '') + '</span><b>+' + pts + '</b></div>'); };
+    add('✅', 'Quiz passed', d.q, (d.q || 0) * 10);
+    add('✍️', 'Handwritten writing', d.w, (d.w || 0) * 5);
+    add('🎤', 'Solo speaking', d.solo, (d.solo || 0) * 5);
+    add('📞', 'Live speaking call', d.call, (d.call || 0) * 5);
+    add('⌨️', 'Typing warm-up', d.ty, (d.ty || 0) * 3);
+    add('⌨️', 'Typing test (17 Dec)', 1, (d.tyOld || 0) * 2);
+    add('⭐', 'Full mock test bonus', 1, d.mock || 0);
+    add('🎬', 'Bonus lesson sentences', 1, d.bon || 0);
+    add('📝', 'Report on the theme', d.rep, (d.rep || 0) * 5);
+    add('⏰', 'Early report bonus', 1, d.early || 0);
+    const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const why = { o: ['✅', 'counted'], q: ['❌', 'quiz not passed, day not counted'], s: ['❌', 'quiz passed, but solo speaking missing, day not counted'], t: ['❌', 'quiz and solo done, but typing missing, day not counted'], f: ['❄️', 'frozen (not counted as missed)'], pq: ['⏳', 'today: quiz not passed yet'], ps: ['⏳', 'today: solo speaking still to do'], pt: ['⏳', 'today: typing still to do'] };
+    const DL = (d.days || []).map(x => { const a = x.split('|'), dt = new Date('2026-' + a[0] + 'T00:00:00Z'), w = why[a[1]] || ['', '']; return '<div class="bdl"><span>' + w[0] + ' ' + WD[dt.getUTCDay()] + ' ' + dt.getUTCDate() + ' ' + MN[dt.getUTCMonth()] + '</span><span style="font-size:12px;color:#7A6FA3;text-align:right;max-width:62%">' + w[1] + '</span></div>'; }).join('');
+    if (b.mp) L.push('<div class="bdl"><span>📝 No mock test (27 Dec)</span><b style="color:#d33">−' + b.mp + '</b></div>');
+    return '<div class="bd">' + (L.length ? L.join('') : '<div class="muted" style="font-size:13px">No points yet.</div>') + '<div class="bdl bdt"><span>Total</span><b>' + b.points + ' pts</b></div>' + (DL ? '<div style="margin-top:10px;font-weight:800">Days (a day counts only when quiz, solo speaking' + (S.typeReq ? ' and typing' : '') + ' are all done)</div>' + DL : '') + '</div>';
+  };
+  const board = S.board.length ? S.board.map((b, i) =>
+    '<div class="row' + (b.me ? ' me' : '') + '" style="cursor:pointer;' + (b.points ? '' : 'opacity:.55') + '" onclick="this.nextElementSibling.classList.toggle(\'open\')"><div class="rank">' + medal(i) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (you)' : '') + (b.bonus ? ' ⭐' : '') + (b.mp ? ' <span style="color:#d33;font-weight:800;font-size:12px">−' + b.mp + ' mock</span>' : '') + '</div><div class="p"><b>' + b.points + '</b> pts · 🔥 ' + b.streak + ' ▾</div></div>' + bdHtml(b)).join('')
+    : '<p class="muted">No members yet.</p>';
+  const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const got = S.board.filter(b => b.tp > 0).sort((a, b) => b.tp - a.tp || (a.tm == null) - (b.tm == null) || a.tm - b.tm);
+  const none = S.board.filter(b => !b.tp);
+  const chip = (b, c) => '<span style="display:inline-block;margin:3px 4px 3px 0;padding:4px 10px;border-radius:12px;font-size:13px;background:' + c + (b.me ? ';font-weight:700;outline:2px solid #8B6CF0' : '') + '">' + esc(b.name) + '</span>';
+  const daily = '<div class="card mt"><h3 style="margin-bottom:6px">🌟 Today\'s top students</h3>' +
+    (got.length ? got.slice(0, 10).map((b, i) => '<div class="row' + (b.me ? ' me' : '') + '"><div class="rank">' + medal(i) + '</div><div class="n">' + esc(b.name) + (b.me ? ' (you)' : '') + '</div><div class="p"><b>+' + b.tp + '</b> pts' + (b.tm != null ? ' · ⏱ ' + hm(b.tm) : '') + '</div></div>').join('') : '<p class="muted">Nobody has points yet today. Be the first! 🏆</p>') +
+    '<div style="margin-top:14px"><b style="font-size:14px">✅ Got points today (' + got.length + ')</b><div style="margin-top:6px">' + (got.length ? got.map(b => chip(b, '#E6F7EC')).join('') : '<span class="muted" style="font-size:13px">—</span>') + '</div></div>' +
+    '<div style="margin-top:12px"><b style="font-size:14px">⏳ No points yet today (' + none.length + ')</b><div style="margin-top:6px;max-height:220px;overflow:auto">' + (none.length ? none.map(b => chip(b, '#FDECEF')).join('') : '<span class="muted" style="font-size:13px">Everyone has points! 🎉</span>') + '</div></div></div>';
+
+  app.innerHTML =
+    '<div style="display:flex;align-items:center;gap:10px;margin:0 4px 12px"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3KjO0S0Ad1qkhox8G2Hv1c3n3QJ/hf_20261214_113904_05788960-4f53-45e1-855f-da59468e7fe1.png" alt="" style="width:38px;height:38px;border-radius:12px;box-shadow:0 4px 10px rgba(108,84,190,.25)"><b style="font-size:17px">Girlhood Challenge</b></div>' +
+    '<div class="card hero"><span class="ico i-mascot"></span><h1>' + greet() + ', ' + esc(S.me.name) + '!</h1>' +
+    '<p>' + (S.dayNo ? 'Day ' + S.dayNo + ' · Girlhood Challenge' : 'Girlhood Challenge · IELTS') + '</p>' +
+    '<div><span class="pill">' + (S.trial ? '🎁 Free trial · Day ' + (S.dayNo || '–') + ' of 3 · 05:00–22:00' : 'Mon–Sat · 05:00–23:59') + '</span>' + (s.bonus ? ' <span class="pill" style="background:#FFF3C9;color:#8A6100">⭐ Mock bonus +' + s.bonus + '</span>' : '') + '</div></div>' +
+    warn +
+    '<div class="grid">' +
+      tile('t1', 'streak', 'Streak', s.streak, 'days in a row') +
+      tile('t2', 'trophy', 'Points', s.points, s.mp ? '📝 incl. −' + s.mp + ' (no mock test)' : s.bonus ? '⭐ incl. +' + s.bonus + ' mock bonus' : 'quiz 10 · writing 5') +
+      (S.trial ? tile('t3', 'review', 'Trial day', (S.dayNo || 0) + '/3', '1 Jan – 3 Jan') : tile('t3', 'freeze', 'Freezes', s.freezesLeft, 'left this month')) +
+      tile('t4', 'review', 'Rank', s.rank ? '#' + s.rank : '—', S.trial ? 'in trial' : 'in group') +
+    '</div>' +
+    '<div class="card">' + todayHtml + '</div>' +
+    bonusCard() +
+    mockCard() +
+    fbCard() +
+    (S.writing && S.open && (S.me.status === 'active' || S.me.status === 'trial') ? ((S.writing.done || (r && r.passed) || S.attemptsLeft <= 0) ? writeCard() : '<div class="card mt muted">🔒 <b>✍️ Writing</b>: unlocks after you finish the quiz.</div>') : '') +
+    (S.admin ? adminCard() : '') +
+    speakCard() +
+    typeCard() +
+    '<div class="card mt"><h3>This week</h3><div class="chart">' + bars + '</div>' +
+      '<div class="legend"><span style="--c:#8B6CF0">passed</span><span style="--c:#FFC761">not passed</span><span style="--c:#FF8FA3">missed</span><span style="--c:#8FB6FF">frozen</span></div>' + needNote + '</div>' +
+    daily +
+    '<div class="card mt"><h3 style="margin-bottom:2px">🏆 Ranking · all ' + S.boardTotal + ' members</h3><p class="muted" style="font-size:12px;margin:0 0 6px">Tap a name to see what the points are for.</p>' + '<div style="max-height:480px;overflow:auto">' + board + '</div></div>' + nameCard() +
+    '<div class="card banner"><span class="ico i-review"></span><div><b>Rules</b><br><small>' + (S.trial ? 'Free trial: 3 days, 05:00–22:00. Quiz 10 · writing 5 · speaking 5 · typing 3 points. No removal.' : '3/5 = pass · 2 days = warning · 3 days = removal · 2 freezes a month') + '</small></div></div>';
+}
+function nameCard() {
+  return '<div class="card mt"><h3>🙋 Your name in the ranking</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Everyone sees this name. Use your real first name.</p>' +
+    '<input id="nm" maxlength="24" value="' + esc(S.me.name) + '" style="width:100%;box-sizing:border-box;border:2px solid #E6E0F7;border-radius:14px;padding:12px;font:700 15px Nunito,sans-serif;color:var(--ink);margin-bottom:10px">' +
+    '<button class="btn ghost" onclick="saveName()">Save name</button></div>';
+}
+async function saveName() {
+  const name = $('#nm').value;
+  const r = await call('setname', { name });
+  if (!r.ok) return toast(ERR[r.error] || r.error);
+  haptic('light'); toast('✅ Name saved'); load();
+}
+function openUrl(u) { try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
+function openLink() { const u = S.task.link; try { tg.openLink(u); } catch (e) { window.open(u, '_blank'); } }
+function writeCard() {
+  const w = S.writing;
+  return '<div class="card mt"><h3>✍️ Writing · +5 points</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">' + esc(w.prompt) + '</p>' +
+    (w.done ? '<span class="pill ok">✅ Photos submitted</span>' :
+      '<p class="muted" style="font-size:14px;margin:0 0 10px">Write it by hand on paper, then upload clear photos of your pages. You can add up to 5 photos, and you submit only once.</p>' +
+      '<input type="file" id="wfile" accept="image/*" onchange="wpick()" style="display:none">' +
+      '<div id="wthumbs"></div>' +
+      '<button class="btn ghost" id="wadd" onclick="$(\'#wfile\').click()">📷 Add photo</button>' +
+      '<div class="muted" style="font-size:13px;margin:8px 0 10px">Not graded: you earn the points for uploading</div>' +
+      '<button class="btn" id="wbtn" onclick="sendWriting()" disabled>Submit photos</button>') +
+    wtypeBlock() + '</div>';
+}
+function wtypeBlock() { return (
+    '<div style="border-top:2px dashed #E4DAFF;margin-top:14px;padding-top:12px"><div class="pill">⌨️ Typing practice · optional · no points</div>' +
+    '<p class="muted" style="font-size:13px;margin:8px 0">Want to practise typing too? Type your essay here. It stays on your phone and is not sent or graded.</p>' +
+    '<textarea id="wtype" rows="7" placeholder="Type your answer here…" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" oninput="wtypeIn(this)" style="width:100%;box-sizing:border-box;border:2px solid #E4DAFF;border-radius:14px;padding:12px;font:600 15px/1.5 Nunito,sans-serif;resize:vertical">' + esc(wtypeGet()) + '</textarea>' +
+    '<div class="muted" id="wtypec" style="font-size:13px;margin-top:6px">' + wtypeCount(wtypeGet()) + '</div></div>' ); }
+function wtypeKey() { return 'dq_wtype_' + new Date().toISOString().slice(0, 10); }
+function wtypeGet() { try { return localStorage.getItem(wtypeKey()) || ''; } catch (e) { return ''; } }
+function wtypeCount(t) { const n = (t.trim().match(/\S+/g) || []).length; return n + ' words' + (n ? (n >= 120 ? ' ✅' : ' · aim for 120-150') : ''); }
+function wtypeIn(el) { try { localStorage.setItem(wtypeKey(), el.value); } catch (e) {} const c = $('#wtypec'); if (c) c.textContent = wtypeCount(el.value); }
+let WIMGS = [];
+function wrender() {
+  const t = $('#wthumbs'); if (!t) return;
+  t.innerHTML = WIMGS.map((s, i) => '<div style="position:relative;margin:0 0 10px"><img src="' + s + '" style="width:100%;border-radius:14px;display:block"><button onclick="wdel(' + i + ')" style="position:absolute;top:8px;right:8px;border:0;border-radius:50%;width:32px;height:32px;font-size:16px;background:rgba(0,0,0,.55);color:#fff">✕</button><span style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:2px 8px;font-size:12px">' + (i + 1) + '/5</span></div>').join('');
+  $('#wbtn').disabled = !WIMGS.length;
+  $('#wbtn').textContent = WIMGS.length ? 'Submit ' + WIMGS.length + ' photo' + (WIMGS.length > 1 ? 's' : '') : 'Submit photos';
+  $('#wadd').style.display = WIMGS.length >= 5 ? 'none' : '';
+  $('#wadd').textContent = WIMGS.length ? '➕ Add another photo' : '📷 Add photo';
+}
+function wdel(i) { WIMGS.splice(i, 1); wrender(); }
+function wpick() {
+  const f = $('#wfile').files[0]; if (!f) return;
+  if (WIMGS.length >= 5) return toast('Maximum 5 photos');
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => {
+    const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    WIMGS.push(c.toDataURL('image/jpeg', 0.7)); $('#wfile').value = '';
+    wrender(); URL.revokeObjectURL(u);
+  };
+  img.src = u;
+}
+let BIMGS = [], PVB = false;
+function bonusCard() {
+  const B = S.bonusLesson; if (!B || !S.me || S.me.status !== 'active') return '';
+  if (!B.open && !B.done) return '';
+  let h = '<div class="card mt"><h3>🎬 Bonus lesson · up to +' + (B.max * B.per) + ' points</h3>' +
+    '<p class="muted" style="font-size:14px;margin:6px 0 10px"><b>How to use collocations in speaking</b> · 5 min video lesson (English)</p>' +
+    '<video src="' + B.video + '" controls playsinline preload="metadata" style="width:100%;border-radius:14px;background:#000"></video>';
+  if (B.done) return h + '<div style="margin-top:12px"><span class="pill ok">✅ Submitted · ' + B.count + ' sentences · +' + B.points + ' points</span></div></div>';
+  return h +
+    '<p class="muted" style="font-size:14px;margin:12px 0 10px">Write <b>' + B.min + ' to ' + B.max + ' sentences</b> about your own life using collocations from this week\'s tasks. Write by hand on paper and upload clear photos (up to 5 pages). <b>Each sentence = ' + B.per + ' point</b>. Open until ' + B.until.slice(8) + ' Dec, 23:59.</p>' +
+    '<label class="muted" style="font-size:14px;font-weight:800">How many sentences did you write?</label>' +
+    '<select id="bcount" onchange="brender()" style="display:block;width:100%;margin:6px 0 12px;padding:12px;border:2px solid #E4DAFF;border-radius:14px;font:700 16px Nunito,sans-serif;background:#fff"><option value="">Choose…</option>' +
+    Array.from({ length: B.max - B.min + 1 }, (_, i) => B.min + i).map(n => '<option value="' + n + '">' + n + ' sentences = +' + (n * B.per) + ' points</option>').join('') + '</select>' +
+    '<input type="file" id="bfile" accept="image/*" onchange="bpick()" style="display:none"><div id="bthumbs"></div>' +
+    '<button class="btn ghost" id="badd" onclick="$(\'#bfile\').click()">📷 Add photo</button>' +
+    '<div class="muted" style="font-size:13px;margin:8px 0 10px">You submit once. Photos are spot-checked by the teacher.</div>' +
+    '<button class="btn" id="bbtn" onclick="sendBonus()" disabled>Submit</button></div>';
+}
+function brender() {
+  const t = $('#bthumbs'); if (!t) return;
+  t.innerHTML = BIMGS.map((s, i) => '<div style="position:relative;margin:0 0 10px"><img src="' + s + '" style="width:100%;border-radius:14px;display:block"><button onclick="bdel(' + i + ')" style="position:absolute;top:8px;right:8px;border:0;border-radius:50%;width:32px;height:32px;font-size:16px;background:rgba(0,0,0,.55);color:#fff">✕</button><span style="position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:2px 8px;font-size:12px">' + (i + 1) + '/5</span></div>').join('');
+  const c = $('#bcount').value;
+  $('#bbtn').disabled = !(BIMGS.length && c);
+  $('#bbtn').textContent = c ? 'Submit ' + c + ' sentences (+' + (c * S.bonusLesson.per) + ' pts)' : 'Submit';
+  $('#badd').style.display = BIMGS.length >= 5 ? 'none' : '';
+  $('#badd').textContent = BIMGS.length ? '➕ Add another page' : '📷 Add photo';
+}
+function bdel(i) { BIMGS.splice(i, 1); brender(); }
+function bpick() {
+  const f = $('#bfile').files[0]; if (!f) return;
+  if (BIMGS.length >= 5) return toast('Maximum 5 photos');
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => {
+    const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    BIMGS.push(c.toDataURL('image/jpeg', 0.7)); $('#bfile').value = '';
+    brender(); URL.revokeObjectURL(u);
+  };
+  img.src = u;
+}
+async function sendBonus() {
+  const b = $('#bbtn'), c = Number($('#bcount').value); if (!BIMGS.length || !c) return;
+  if (PVB) return toast('Preview only: nothing was sent'); b.disabled = true; b.textContent = 'Uploading…';
+  const r = await call('bonus', { count: c, images: BIMGS });
+  if (!r.ok) { b.disabled = false; brender(); return toast(ERR[r.error] || r.error); }
+  BIMGS = []; haptic('medium'); load(); celebrate('Well done, ' + ((S && S.me && S.me.name) || '') + '! 🎬', 'Bonus lesson done: +' + r.points + ' points for ' + r.count + ' sentences.');
+}
+async function sendWriting() {
+  const b = $('#wbtn'); if (!WIMGS.length) return; b.disabled = true; b.textContent = 'Uploading…';
+  const r = await call('write', { images: WIMGS });
+  if (!r.ok) { b.disabled = false; wrender(); return toast(ERR[r.error] || r.error); }
+  WIMGS = []; haptic('medium'); load(); celebrate('Well done, ' + ((S && S.me && S.me.name) || '') + '! 🏆', 'All of today\'s tasks are done. +5 points for your writing. See you tomorrow!');
+}
+const CUES = [["Describe an interesting video", ["When and where you watched it", "What it is about", "Why you watched it", "And explain how you feel about it"], ["Which is more helpful, watching videos or reading books?", "Are there any differences between videos young and old people like?", "Should governments regulate video content online?"]], ["Describe a person you know who has a successful business", ["Who this person is", "How you got to know him or her", "Why and how he or she started the business", "And explain why you think the business is successful"], ["Are there any new businesses opening around where you live?", "Why do some people like shopping at small shops?", "What might cause a business to fail?"]], ["Describe a time when you got up early", ["When it was", "What you did", "Why you got up early", "And explain how you felt about it"], ["Why do people get up early?", "What are the benefits of arriving on time?", "If everyone went to bed early, would everyone get up early?"]], ["Describe a boring place", ["Where it is", "When you went there", "Who you went with", "And explain what you did (or could do) to avoid boredom"], ["What do people do when they feel bored?", "Why do people sometimes feel bored?", "Are big cities more interesting than small towns?"]], ["Describe an ambition you have / a dream you have", ["What your ambition/dream is", "When you first had it", "Why it is important to you", "And explain what might stop you from achieving it"], ["Is it good or bad to have ambitious people in a team?", "What do most young people in your country dream of?", "Is ambition important for young people?"]], ["Describe a public building you would like to visit (e.g. a library or a sports center)", ["Where it is", "What it is like", "How you knew this place", "And explain why you would like to visit it"], ["Which historical buildings are worth preserving?", "Do your friends like this building?", "Do people prefer living in flats or in detached houses?"]], ["Describe an exciting book you have read", ["What the book is", "What it is about", "Why you read it", "And explain why you think it is an exciting book"], ["How are the books young people read different from those older people read?", "Do people like to read the novel before watching the film?", "What kinds of books do people like to read nowadays?"]], ["Describe a crowded place you have visited", ["Where it is", "When you went there", "With whom you went there", "And explain how you felt about being there"], ["What kinds of places are usually crowded in cities in your country?", "What are the benefits of travelling when there are fewer people?", "Do crowded cities need some quiet places?"]], ["Describe a person who taught you a new skill when you were a child", ["Who this person is", "What the skill was", "Whether it was difficult for you to learn this skill", "And explain how you felt about learning this skill"], ["What skills should children learn before they start school?", "Is it easier for adults to learn from others than to learn completely by themselves?", "Is it good that many people now turn to the Internet (e.g. online learning websites) to learn skills?"]], ["Describe a movie that disappointed you", ["What the movie was", "When you watched it", "Who you watched it with", "And explain why it disappointed you"], ["What kinds of movies do people in your country like to watch?", "Why do some movies cost a lot to produce?", "What changes has technology brought upon film production?"]], ["Describe a noisy place you have been to", ["Where it was", "Why you went there", "What you did", "And explain how you felt about being there"], ["What places are rather noisy in your country?", "What do people usually do when they encounter noisy behaviour?", "What effects can noise have on people (for example, on their sleep)?"]], ["Describe a person who is very good at learning languages", ["Who this person is", "How you know this person", "What languages he/she can learn or speak", "And explain why you think he/she is good at learning languages"], ["In what situations do people need to speak a foreign language (e.g. when travelling)?", "Why do children learn languages faster than adults?", "What are the best ways for adults to learn a new language?", "Can people learn a language well using study websites?"]], ["Describe a new law (e.g., environmental law) you would like to introduce to your country", ["What law it is", "What changes this law would bring", "Whether this new law will be popular", "And explain why you would like to introduce this law"], ["Why do some professions have so many rules, like rules about uniforms?", "What rules do children usually have to follow?", "Should people be punished for breaking environmental rules?"]], ["Describe an advertisement with a famous person in it", ["Who the person is", "Where you can see it", "What the advertisement is about", "And explain how you feel about the advertisement"], ["Why do companies use famous people in advertisements?", "What kinds of advertisements are most common in your country?", "Do you think celebrity advertisements are effective?"]], ["Describe a time when you changed your opinion about an important thing", ["What the important thing was", "What your original opinion was", "Why you changed your opinion", "And explain how you felt about changing your opinion"], ["When do most children begin to make their own decisions?", "What decisions do ordinary people make every day?", "Why do people sometimes change their decisions?"]], ["Describe an enjoyable evening you spent with your friends", ["When and where it was", "Who you were with", "What you did that evening", "And explain why it was enjoyable"], ["Do younger and older people do different things to relax?", "What do families usually do to strengthen their relationships?", "Should people spend more time with their family than with their friends?"]], ["Describe a challenging technological problem you faced", ["What the problem was", "When and where it happened", "How you solved it", "And explain why it was challenging"], ["Why do people like the newest tech products?", "How does technology affect education?", "Do you think it is better to seek emotional support from AI than from a real person?"]], ["Describe a short trip you often take but you do not like", ["Where you travel to", "How often you do this trip", "Why you need to do this trip", "And explain why you do not like this trip"], ["What are the common ways that people travel?", "What are the benefits of travelling abroad?", "What can happen when people travel at crowded times?"]], ["Describe a piece of local news that was interesting to you", ["What it was about", "When you heard/read about it", "What the story was", "And explain why it was interesting to you"], ["Do people still read newspapers nowadays?", "Do people volunteer to help in their communities?", "Do people pay more attention to local news or national news?"]], ["Describe someone you know who wants to work in the medical field", ["Who the person is", "What medical job they want to do (doctor/nurse/vet, etc.)", "When they first had this idea", "And explain how you feel about their choice"], ["Why do some people want to be doctors?", "Why are children attracted to biology?", "Is the healthcare system in your country good?"]], ["Describe a person in your life who really likes taking photos", ["Who this person is", "When and where he or she takes photos", "What kind of photos he or she takes", "And explain why you think he or she likes taking photos"], ["What type of photos do people often take?", "Why do people like taking photos?", "In what situations should people not take photos?"]], ["Describe a person who has worked hard to improve their fitness", ["Who this person is", "What he or she did to improve their fitness", "How long it took", "And explain how you feel about what this person did"], ["Do young people today pay more attention to their health than people did in the past?", "What should people do to stay healthy and fit today?", "Does the government have a role in building healthy communities?"]], ["Describe a person you know who is well organized", ["Who this person is", "When you got to know this person", "Why he or she needs to be well organized", "And explain how you feel about this person"], ["Should parents teach their children to be well organized?", "And what about managers — do they need to be well organized too?", "What can people do to become more organized?"]], ["Describe a popular person in your country", ["Who this person is", "How you know this person", "Why this person is popular", "And explain what this person has done recently"], ["Why are some children popular at school?", "Should managers at a company be popular?", "What kinds of teachers are popular among students?"]], ["Describe a friend from childhood whom you remember very well", ["Who he/she is", "Where you met each other", "What you often did together", "And explain what made you like him/her"], ["Is it easy for children to make friends?", "Is it good to make friends with older generations?", "Is making friends important?"]], ["Describe a plan that you had to change recently", ["When this happened", "What made you change the plan", "What the new plan was", "And explain how you felt about the change"], ["Do people often encounter changes at work?", "What kinds of plans do people often make?", "Do you like it when plans change at the last minute?"]], ["Describe a natural place that you enjoy spending time in", ["Where it is", "What you do there", "Who you go there with", "And explain why you enjoy spending time there"], ["Is it important to have natural places in cities?", "Is it necessary to have restricted rules in natural places?", "Do children in your country often play outdoors?"]], ["Describe a person you know who you think is very happy", ["Who this person is", "How you know this person", "What makes this person happy", "And explain why you think this person is very happy"], ["What things make students happy at school?", "Is it more important to like your job?", "How can the arts spread positive emotions in society?"]], ["Describe a special event, such as a party, that you attended", ["When the event took place", "Who attended the event", "What happened at the event", "And explain how you felt about this event"], ["Do people prefer parties at home or in public places?", "Are there any dress requirements for parties?", "Why do people hold family parties in your country?"]], ["Describe a person who did something difficult and succeeded", ["Who this person is", "What difficult thing he or she did", "How he or she succeeded", "And explain why you think it was difficult"], ["In which fields do companies succeed more easily?", "What qualities do people need to succeed in difficult tasks?", "Can you give an example from the entertainment industry?"]], ["Describe an activity you routinely do but that is a waste of time", ["What the activity is", "How often you do it", "Where you usually do it", "Why you think it is a waste of time", "And explain how you feel when you are doing it"], ["Why do some people dislike following a routine?", "Do you think a certain amount of stress is good for people?", "Which is more important, money or happiness?"]], ["Describe a place you have travelled to that you would like to recommend to others", ["What it is", "Where it is", "When you went there", "What you saw and did there", "And explain why you want to recommend it to others"], ["When do people usually choose to go on vacation?", "What influence does tourism have on local people?", "How do you make preparations for your vacation?"]], ["Describe an older person you admire", ["Who this person is", "How you know this person", "What this person has done", "And explain why you admire this person"], ["Why do young people like using social media?", "Do older people use social media in the same way as young people?", "Why do some older people find it difficult to use social media?"]], ["Describe a home you like to visit but do not want to live in", ["Whose home it is", "How often you visit it", "What it is like inside", "And explain why you would not like to live there"], ["What kind of gifts do people bring when they visit others?", "Do people in your country like to visit others’ homes?", "What kind of place do most people in your country like to live in?"]], ["Describe a difficult decision you made that achieved good results", ["What it was", "When and where you made it", "How the result was", "And explain why it was a difficult decision"], ["What kinds of small decisions do people in your country make in their daily lives?", "Should leaders make all the decisions on their own?", "Why do many young people refuse to take adults’ advice?"]], ["Describe a person you know who likes learning history", ["Who this person is", "How you know this person", "What kind of history he or she likes", "And explain why you think he or she likes history"], ["Would you travel to a foreign country because of its history?", "Why do some people find it difficult to learn history?", "Do people know more about ancient history or modern history?"]], ["Describe an animal character in a story/film", ["What the story/film is", "What the animal character is", "What role it plays in the story", "And explain what you learned from the character or the story"], ["Is it necessary for children to learn about animals at school?", "Should children go to the zoo to see animals?", "Do people in your country usually keep pets? Why?"]], ["Describe a type of food eaten on special occasions", ["What the food is", "Which special occasion(s) people eat it on", "How it is made / where people get it", "Who you usually eat it with", "And explain why this food is special to you / to people"], ["Do people usually cook special-occasion food at home or eat out?", "How are eating habits today different from those in the past?", "How does food reflect a country’s culture?"]], ["Describe a person who likes to grow plants", ["Who the person is", "What he or she grows", "Where he or she keeps the plants", "And explain how you feel about this person"], ["Do many people in your country grow plants (for food)?", "What are the benefits of keeping green plants indoors?", "What kinds of plants do people like to grow at home?"]], ["Describe a time when you saved money to buy something special", ["What the thing was", "How you saved the money", "How long it took you to save", "And explain how you felt after you bought it"], ["Should schools teach students how to manage money from a young age?", "Why is saving money not easy?", "Should parents teach children to be generous with money?"]], ["Describe a time when you worked in a team", ["What the activity or task was", "Who you worked with", "Whether it was easy or difficult to work together", "And explain whether the teamwork was successful"], ["What makes a good team leader?", "Is it good for children to learn teamwork at school?", "Why is teamwork important in the workplace?"]], ["Describe a tall building you like/dislike", ["Where the building is", "What the building looks like (height, design, function)", "Whether you like it or dislike it (and why)", "And explain how living/working in such a building might affect people"], ["Will people still live in tall buildings in the future?", "Why do many people prefer to buy land and build their own houses?", "Why should historical buildings be protected?"]], ["Describe an interview with a famous person that you watched", ["Who the famous person is", "What the interview was about", "Where you watched the interview", "And explain how you felt about this experience"], ["Why do some famous people often give interviews? Is it all for entertainment?", "What should one prepare before a job interview?", "Do you share the interview with your friends after watching it?"]], ["Describe a live sports event you watched and liked", ["What it was", "When and where you watched it", "Who you watched it with", "And explain why you liked it"], ["What sports events do people in your country usually like to watch?", "What competitions do children usually have at school besides art and music?", "Should governments invest in hosting big sports events?"]]];
+const P1 = [["Home (accommodation)", ["Do you live in a house or an apartment?", "How long have you lived there?", "Would you like to change anything in your home?", "What is your favourite room (or part) of your home?"]], ["The area you live in", ["Do you live in a noisy or a quiet area?", "Do you know any of your neighbours?", "Is the area where you live crowded (with people and cars)?", "Do you know how many people live in your area?"]], ["Work or study", ["What is the most interesting thing about your major?", "Are you working or are you a student?", "What do you dislike, or find boring or difficult, about your work?", "What subjects are you studying? / What is your major?"]], ["Clothing", ["Do you prefer comfortable clothes or smart clothes?", "Will your style of clothes change in the future?", "Do you wear different clothes on weekdays and weekends?", "Do you like buying designer (brand-name) clothes?"]], ["Watch", ["Do you think it is important to wear a watch?", "Why do some people wear expensive watches?", "Would you receive a watch as a gift?", "Do you wear a watch?"]], ["Parks", ["Do you still like going to parks now?", "Are there any parks you want to go to in the future?", "Did you like going to parks as a child?", "Would you like to see more parks in your city?"]], ["Websites", ["What are the most popular websites in your country?", "Have there been any changes to the websites you often visit?", "Do you usually get information from websites or from books?", "Would you like to have your own website?", "Have you ever used a study website?"]], ["Tiredness", ["What do you do when you feel tired?", "When would you feel tired?", "Do you often feel tired?"]], ["Advertisement", ["Do you often see advertisements when you are on your phone or computer?", "Do you see a lot of advertising on trains or other transport?", "Are you interested in watching TV ads or internet ads?", "What kinds of advertisements do you dislike?"]], ["Rubbish and recycling", ["Did you learn about recycling when you were at school?", "Do you think there will be more rubbish in the future?", "Do you recycle rubbish?", "How is the recycling service in your community?"]], ["Morning time", ["What do you usually do in the morning?", "Do you like getting up early in the morning?", "What do you usually do on weekend mornings?", "Do you spend your mornings doing the same things on both weekends and weekdays?"]], ["Paper", ["Do you prefer writing letters by hand or sending messages?", "Do people still keep handwritten letters today?", "Did you ever make things out of paper when you were a child?", "Do you recycle paper?"]], ["Secondary school", ["Who did you like the most when you were in high school?", "Were there any subjects that you found difficult (or disliked) at secondary school?", "Do you remember your first day at secondary school?", "Would you recommend your secondary school to others? Why?"]], ["Hometown", ["Where is your hometown?", "How long have you lived there?", "What kind of place is it?", "Do you know many people who live nearby?"]], ["Jokes & Comedies", ["Do you think laughing is important in daily life?", "Why do people enjoy humorous things?", "Are you good at telling jokes?", "Do you like watching comedy programs or movies?"]], ["Neatness", ["Did your parents teach you to be tidy when you were young?", "Did you keep things tidy when you were a child?", "What do you think of people who do not keep things tidy?", "Do you keep your room or workspace tidy?"]], ["Science", ["Why do you think some people enjoy learning science?", "Which area of science do you follow (pay most attention to)?", "What science subject did you learn at school?", "Do you like science?"]], ["Vegetables", ["How often do you eat fruit and vegetables?", "What kind of fruits and vegetables do you dislike?", "Where do people usually buy vegetables?", "Did you dislike eating any vegetables when you were little?"]], ["Music", ["Have you learned about music at school?", "Do you know how to play any musical instruments?", "Do you think all children should have music lessons at school?", "Do you think it is easy to learn to play a musical instrument?"]], ["Social media", ["Do your friends use social media apps?", "Do you usually use social media apps?", "What social media apps do you usually use?", "What do you usually do with social media apps?"]], ["Politeness", ["How did you learn about politeness when you were a child?", "Do you think being polite is important?", "Have you met anyone very polite recently?", "When did you learn to be polite?"]], ["Shopping", ["Do you like shopping in malls?", "What are the advantages of online shopping?", "What are the disadvantages of online shopping?", "Do you compare prices in different shops before buying something?"]], ["Teachers", ["Do you think teachers are different now than when your parents were students?", "Who was your favourite teacher?", "Which do you prefer, primary school teachers or high school teachers?", "Do you think teaching is a good job?", "Can study websites replace teachers?"]], ["Shoes", ["How much money do you usually spend on shoes?", "Which do you prefer, fashionable shoes or comfortable shoes?", "Have you ever bought shoes online?", "Do you like buying shoes? How often?"]], ["Headphones", ["Do you find headphones comfortable to wear?", "When would you not use headphones?", "Do you use headphones?", "What type of headphones do you use?"]], ["Singing", ["Is singing popular among people around you?", "Do you listen to music while driving?", "Do your friends think you are good at singing?", "Do you like listening to other people sing?"]], ["Outer space and stars", ["Have you ever learnt about outer space and stars?", "Do you like science fiction movies?", "Do you want to go into outer space in the future?", "Have you watched any sci-fi movies about space?"]], ["Cars and driving", ["Do you prefer being a driver or a passenger?", "Would you like to own a good (expensive) car if you had the chance?", "Have you ever had a long car journey?", "Did you enjoy travelling by car when you were a child?"]], ["New opportunities", ["What new opportunities have you had recently?", "Are new opportunities important to people?", "Would you like to have more new opportunities?"]], ["Remembering names", ["Do you think it is important to remember people’s names?", "Is it easy for you to remember people’s names?", "How do you usually remember new names?", "What would you do if someone cannot remember your name?"]], ["Trying new things", ["Do young people today have more opportunities to try new things?", "Do you think young people are more willing to try new things than older people?", "Do you like trying new things?", "Is it important to constantly try out new things in life?"]], ["Feeling bored", ["What do you do when you feel bored?", "Do you always feel bored?", "What things are boring to you?", "Do you think schooling was boring to you when you were a child?"]], ["Food", ["What is your favourite food?", "Has your favourite food changed from the past to now?", "Is it important for people to have meals with others (family or friends)?"]], ["Travelling", ["What do you usually do during a long journey?", "Do you prefer travelling alone or with other people?", "Do you prefer to sit by the window when travelling?", "Did you have a long journey with your family as a child?"]], ["Sleeping", ["How many hours do you normally sleep at night?", "Do you go to sleep early or stay up late?", "How do you feel when you have stayed up late the night before?", "How do you feel when you wake up early?"]], ["New skills", ["Do you usually have opportunities to learn new skills?", "Is it necessary to learn new skills?", "How can people improve their job-related skills?"]]];
+
+/* ===== Admin: members ===== */
+let AM = null, AMT = 'reg', AMQ = '';
+// ===== Typing warm-up (beta, optional, no points, client-only) =====
+const TYW = "analyse approach assess authority available benefit concept consistent context contract create data define derive distribute economy environment establish estimate evidence factor finance formula function identify income indicate individual interpret involve issue labour legal legislate major method occur percent period policy principle proceed process require research respond role section sector significant similar source specific structure theory vary achieve acquire administer affect appropriate aspect assist category chapter commission community complex compute conclude conduct consequence construct consume credit culture design distinct element equate evaluate feature final focus impact injure institute invest item journal maintain normal obtain participate perceive positive potential previous primary purchase range region regulate relevant reside resource restrict retain series statistic status stress subsequent sum summary survey text tradition transfer trend version volume welfare advantage bachelor challenge climate community convenient damage decline demand develop disaster discipline educate encourage equipment exhibit generate global habitat improve increase industry influence knowledge lecture limited moderate opinion opportunity pollution population promote protect reduce reliable religion scholar society technology tourism transport urban vehicle wealth".split(' ');
+let TY = null;
+function tyBest() { try { return JSON.parse(localStorage.getItem('dq_ty_best') || 'null'); } catch (e) { return null; } }
+function typeCard() {
+  const b = tyBest(), req = !!(S && S.typeReq), done = !!(S && S.typeDone);
+  const banner = req ? '<div style="margin:8px 0;padding:10px 12px;border-radius:12px;font-size:14px;background:' + (done ? '#E4F7EA;color:#1D6B3A' : '#FFF3C9;color:#8A6100') + '">' + (done ? '✅ Today\'s required typing is done.' : '⚠️ <b>Required today:</b> a typing run of 3+ minutes. A day counts only after quiz + solo speaking + typing.') + '</div>' : '';
+  return '<div class="card mt"><div class="pill">' + (req ? 'REQUIRED · +3 points a day' : 'From Mon 21 Dec: required · +3 points a day') + '</div><h3 style="margin-top:6px">⌨️ Typing warm-up</h3>' + banner +
+    '<p class="muted" style="font-size:14px;margin:6px 0 10px">Type the IELTS words you see. Space = next word. A run of <b>3 minutes or more = +3 points</b> (once a day). Better typing = faster writing.' + (b ? '<br><b>Your best: ' + b.wpm + ' WPM · ' + b.acc + '% accuracy</b>' : '') + '</p>' +
+    '<div style="display:flex;gap:8px"><button class="btn ghost" style="flex:1" onclick="tyStart(1)">1 min</button><button class="btn" style="flex:1" onclick="tyStart(3)">3 min</button><button class="btn ghost" style="flex:1" onclick="tyStart(5)">5 min</button></div><p class="muted" style="font-size:12px;margin:8px 0 0">1 minute is just practice, it does not count.</p></div>';
+}
+function tyMore() { for (let i = 0; i < 40; i++) TY.words.push(TYW[Math.floor(Math.random() * TYW.length)]); }
+function tyStart(min) {
+  TY = { dur: min * 60, words: [], i: 0, cur: '', t0: 0, good: 0, typed: 0, done: false, tick: null };
+  tyMore(); tyDraw();
+  setTimeout(() => { const el = $('#tyin'); if (el) el.focus(); }, 50);
+}
+function tyDraw() {
+  const left = TY.t0 ? Math.max(0, TY.dur - Math.floor((Date.now() - TY.t0) / 1000)) : TY.dur;
+  const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
+  let h = '';
+  for (let k = TY.i; k < TY.i + 28 && k < TY.words.length; k++) {
+    const w = TY.words[k];
+    if (k === TY.i) {
+      let s = '';
+      for (let c = 0; c < Math.max(w.length, TY.cur.length); c++) {
+        const ch = c < w.length ? w[c] : TY.cur[c];
+        const cls = c < TY.cur.length ? (c < w.length && TY.cur[c] === w[c] ? 'tyok' : 'tybad') : 'tyto';
+        s += '<span class="' + cls + '">' + esc(ch) + '</span>';
+      }
+      h += '<span class="tycur">' + s + '</span> ';
+    } else h += '<span class="tyw">' + esc(w) + '</span> ';
+  }
+  app.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="pill">⌨️ Typing warm-up · BETA</div><div id="tytime" style="font:900 22px Nunito,sans-serif;color:var(--brand)">' + mm + ':' + ss + '</div></div>' +
+    '<div class="tybox" onclick="$(\'#tyin\').focus()">' + h + '</div>' +
+    '<input id="tyin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" value="' + esc(TY.cur) + '" style="position:absolute;opacity:0;left:-999px" oninput="tyInput(this)">' +
+    '<p class="muted" style="font-size:13px;margin-top:10px">Timer starts when you type the first letter. Tap the words if the keyboard closes.</p>' +
+    '<button class="btn ghost block" style="margin-top:8px" onclick="tyStop(true)">Stop</button></div>';
+  const el = $('#tyin'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+function tyInput(el) {
+  if (TY.done) return;
+  if (!TY.t0) { TY.t0 = Date.now(); TY.tick = setInterval(tyTick, 250); }
+  let v = el.value;
+  if (/\s/.test(v)) {
+    const typed = v.replace(/\s+/g, '').trim(), w = TY.words[TY.i];
+    TY.typed += w.length + 1;
+    let g = 0; for (let c = 0; c < w.length; c++) if (typed[c] === w[c]) g++;
+    TY.good += g + (typed === w ? 1 : 0);
+    TY.i++; TY.cur = ''; el.value = '';
+    if (TY.i + 20 > TY.words.length) tyMore();
+  } else TY.cur = v;
+  tyDrawLite();
+}
+function tyDrawLite() {
+  // redraw only the words box to keep the input focused
+  const box = $('.tybox'); if (!box) return;
+  const keep = TY.cur; let h = '';
+  for (let k = TY.i; k < TY.i + 28 && k < TY.words.length; k++) {
+    const w = TY.words[k];
+    if (k === TY.i) {
+      let s = '';
+      for (let c = 0; c < Math.max(w.length, keep.length); c++) {
+        const ch = c < w.length ? w[c] : keep[c];
+        const cls = c < keep.length ? (c < w.length && keep[c] === w[c] ? 'tyok' : 'tybad') : 'tyto';
+        s += '<span class="' + cls + '">' + esc(ch) + '</span>';
+      }
+      h += '<span class="tycur">' + s + '</span> ';
+    } else h += '<span class="tyw">' + esc(w) + '</span> ';
+  }
+  box.innerHTML = h;
+}
+function tyTick() {
+  if (!TY || TY.done) return;
+  if (!$('#tytime')) { clearInterval(TY.tick); TY = null; return; }
+  const left = Math.max(0, TY.dur - Math.floor((Date.now() - TY.t0) / 1000));
+  const t = $('#tytime'); if (t) t.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  if (left <= 0) tyStop(false);
+}
+function tyStop(manual) {
+  if (!TY || TY.done) return;
+  TY.done = true; clearInterval(TY.tick);
+  const el = Math.max(1, Math.min(TY.dur, TY.t0 ? (Date.now() - TY.t0) / 1000 : 1));
+  // count the half-typed current word as well
+  const w = TY.words[TY.i] || ''; let g = TY.good, t = TY.typed;
+  for (let c = 0; c < TY.cur.length; c++) { t++; if (TY.cur[c] === w[c]) g++; }
+  const wpm = Math.round((g / 5) / (el / 60)), acc = t ? Math.round(Math.min(g, t) / t * 100) : 0;
+  const b = tyBest(), nb = !b || wpm > b.wpm;
+  if (TY.t0 && el > 20 && nb) { try { localStorage.setItem('dq_ty_best', JSON.stringify({ wpm, acc })); } catch (e) {} }
+  if (nb && wpm > 0 && el > 20) celebrate('New best: ' + wpm + ' WPM ⌨️', 'Keep going, ' + ((S && S.me && S.me.name) || '') + '!');
+  app.innerHTML = '<div class="card" style="text-align:center"><div class="pill">⌨️ Result</div>' +
+    '<div style="font:900 56px Nunito,sans-serif;color:var(--brand);margin-top:10px">' + wpm + '</div><div class="muted" style="font-weight:800">words per minute</div>' +
+    '<p style="font-size:18px;margin:12px 0"><b>' + acc + '%</b> accuracy · ' + TY.i + ' words · ' + Math.round(el) + ' s</p>' +
+    (b ? '<p class="muted">Your best: ' + Math.max(b.wpm, nb ? wpm : 0) + ' WPM</p>' : '') +
+    '<p class="muted" style="font-size:13px">Typical: 25-35 WPM is normal, 40+ is good. This is just a warm-up, no points.</p>' +
+    '<div style="display:flex;gap:10px;margin-top:10px"><button class="btn ghost" style="flex:1" onclick="load()">Back</button><button class="btn" style="flex:1" onclick="tyStart(' + (TY.dur / 60) + ')">Again</button></div></div>';
+  if (el >= 175) { call('typedone', { seconds: Math.round(el) }).then(r => { if (r && r.points) celebrate('+' + r.points + ' points! ⌨️', 'Typing warm-up done, ' + ((S && S.me && S.me.name) || '') + '!'); }).catch(() => {}); }
+  TY = null;
+}
+
+function adminCard() { return '<div class="card mt"><h3>👑 Admin · Members</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">See everyone registered, and people the bot saw in the group who never registered. Remove people from here.</p><button class="btn" onclick="adminOpen()">Open members list</button></div>'; }
+async function adminOpen() {
+  app.innerHTML = '<div class="loader"><div class="muted">Loading members…</div></div>';
+  AM = await call('admin_members');
+  if (!AM || !AM.ok) { toast('Could not load'); return load(); }
+  adminRender();
+}
+function adminRender() {
+  const q = AMQ.toLowerCase();
+  const f = x => !q || (x.name + ' ' + x.user + ' ' + x.id).toLowerCase().indexOf(q) >= 0;
+  const act = AM.members.filter(m => m.status === 'active'), rem = AM.members.filter(m => m.status !== 'active');
+  const tab = (k, t) => '<button class="btn ' + (AMT === k ? '' : 'ghost') + '" style="padding:6px 10px;margin:0 6px 6px 0;font-size:13px" onclick="AMT=\'' + k + '\';adminRender()">' + t + '</button>';
+  const row = (x, canRm, extra) => '<div style="display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.name || '—') + (x.user ? ' <span class="muted" style="font-weight:400">@' + esc(x.user) + '</span>' : '') + '</div><div class="muted" style="font-size:12px">' + extra + '</div></div>' +
+    (canRm ? '<button class="btn ghost" style="padding:5px 9px;font-size:12px;color:#d33" onclick="adminRm(\'' + x.id + '\')">Remove</button>' : '') + '</div>';
+  let list = '';
+  if (AMT === 'reg') list = act.filter(f).sort((a, b) => b.points - a.points).map(m => row(m, true, 'ID ' + m.id + ' · ' + m.points + ' pts · ' + m.passed + ' days · 🔥' + m.streak + (m.mock ? ' · ⭐ mock' : ' · no mock') + (m.last ? ' · last ' + m.last : ' · never passed'))).join('');
+  else if (AMT === 'seen') list = AM.seen.filter(f).map(x => row(x, true, 'ID ' + x.id + ' · last seen ' + x.last)).join('');
+  else list = rem.filter(f).map(m => row(m, false, 'ID ' + m.id + ' · ' + esc(m.note || m.status))).join('');
+  app.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>👑 Members</h3><button class="btn ghost" style="padding:5px 10px" onclick="load()">← Back</button></div>' +
+    '<div class="mt">' + tab('reg', 'Registered ' + act.length) + tab('seen', 'Seen, not registered ' + AM.seen.length) + tab('rem', 'Removed ' + rem.length) + '</div>' +
+    '<input id="amq" placeholder="Search name, @username or ID" value="' + esc(AMQ) + '" oninput="AMQ=this.value;adminRender();document.getElementById(\'amq\').focus()" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:12px;border:1px solid #ddd;margin:6px 0;font-size:14px">' +
+    (AMT === 'seen' ? '<p class="muted" style="font-size:12px">Only people who wrote or joined in the group since the bot started tracking. Silent members cannot be seen.</p>' : '') +
+    '<div>' + (list || '<p class="muted">Nobody here.</p>') + '</div></div>';
+}
+async function adminRm(id) {
+  const all = AM.members.concat(AM.seen), x = all.find(z => z.id === id) || { name: id };
+  const ok = await confirmBox('Remove ' + (x.name || id) + ' from the group and the app?');
+  if (!ok) return;
+  const r = await call('admin_remove', { id });
+  if (!r || !r.ok) return toast('Failed: ' + ((r && (r.message || r.error)) || 'error'));
+  toast('Removed');
+  adminOpen();
+}
+
+/* ===== Peer speaking ===== */
+let SP = {};
+const SPQ = new URLSearchParams(location.search);
+function speakCard() {
+  if (!S.speak && !S.soloReq) return '';
+  const req = S.soloReq ? '<div style="margin:8px 0;padding:10px 12px;border-radius:12px;font-size:14px;background:' + (S.soloDone ? '#E4F7EA;color:#1D6B3A' : '#FFF3C9;color:#8A6100') + '">' + (S.soloDone ? '✅ Today\'s required solo speaking is done.' : (isShadow() ? '⚠️ <b>Required today: SHADOWING.</b> Shadow a 30–60 s clip and record yourself (1+ minute). A day counts only after the quiz AND the shadowing recording.' : '⚠️ <b>Required today:</b> record yourself speaking for 1+ minute (solo). A day counts only after the quiz AND the solo recording.')) + '</div>' : '';
+  if (!S.speak) return '<div class="card mt"><h3>🎙 Solo speaking</h3>' + req + '<button class="btn" onclick="soloStart()">' + (isShadow() ? '🎧 Record my shadowing' : '🎙 Record my speaking (solo)') + '</button></div>';
+  return '<div class="card mt"><h3>🎤 Speaking practice · +5 points</h3>' + req + '<p class="muted" style="font-size:14px;margin:6px 0 10px">Practice IELTS Speaking in a live voice call with another member (5+ minutes = +5 points, once a day), or record yourself alone (1+ minute = +5 points, once a day). Recordings are sent to you in the bot; only you and the admin can hear them.</p>' +
+    '<button class="btn" onclick="speakStart()">🎤 Find a partner</button>' +
+    '<button class="btn ghost" style="margin-top:8px" onclick="soloStart()">🎙 Record my speaking (solo)</button>' +
+    (S.admin ? '<button class="btn ghost" style="margin-top:8px" onclick="speakDemo()">👀 Demo of the call screen (admin)</button>' : '') + '</div>';
+}
+function p1Html(p) { return '<div class="card mt"><b>Part 1 · Warm-up · ' + esc(p[0]) + '</b><ol style="margin:8px 0 0 18px;padding:0">' + p[1].map(x => '<li style="margin-bottom:5px">' + esc(x) + '</li>').join('') + '</ol></div>'; }
+function p1For(room) { let n = 7; for (let i = 0; i < room.length; i++) n = (n * 37 + room.charCodeAt(i)) >>> 0; return P1[n % P1.length]; }
+function cueFor(room) { let n = 0; for (let i = 0; i < room.length; i++) n = (n * 31 + room.charCodeAt(i)) >>> 0; return CUES[n % CUES.length]; }
+function speakStop(full) {
+  clearInterval(SP.poll); clearInterval(SP.tick); SP.poll = SP.tick = null;
+  try { SP.call && SP.call.close(); } catch (e) {}
+  try { SP.peer && SP.peer.destroy(); } catch (e) {}
+  try { SP.stream && SP.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  SP.call = SP.peer = SP.stream = null;
+}
+async function speakStart() {
+  speakStop(); SP = { gen: Date.now() };
+  const gen = SP.gen;
+  app.innerHTML = '<div class="card center mt"><span class="ico i-mascot" style="--s:120px"></span><h2>Looking for a partner…</h2><p class="muted" id="spmsg">We told the other members. This can take a few minutes, please keep this screen open.</p><div class="muted" id="sptm" style="font-size:26px;font-weight:800;margin:10px 0">00:00</div><button class="btn ghost" onclick="speakCancel()">Cancel</button></div>';
+  const r = await call('speakjoin');
+  if (SP.gen !== gen) return;
+  if (!r.ok) { toast(ERR[r.error] || r.error); return load(); }
+  SP.id = r.id;
+  if (r.matched) return speakMatched(r);
+  const t0 = Date.now();
+  SP.poll = setInterval(async () => {
+    const s = Math.floor((Date.now() - t0) / 1000), el = $('#sptm'); if (el) el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    if (SP.busy || s % 3) return; SP.busy = true;
+    try { const p = await call('speakpoll', { id: SP.id }); if (SP.gen !== gen) return;
+      if (p.matched) { clearInterval(SP.poll); speakMatched(p); }
+      else if (p.expired) { clearInterval(SP.poll); toast('Nobody joined in 10 minutes. Try again later.'); load(); } } catch (e) {} finally { SP.busy = false; }
+  }, 1000);
+}
+async function speakCancel() { clearInterval(SP.poll); if (SP.id) call('speakcancel', { id: SP.id }); SP = {}; load(); }
+function speakMatched(r) { haptic('medium'); speakCall({ room: r.room, role: r.role, partner: r.partner, demo: false }); }
+function speakDemo() { speakStop(); SP = { gen: Date.now() }; speakCall({ room: 'dqspdemo0001', role: 'a', partner: 'Demo partner', demo: true }); }
+
+
+/* ===== recording ===== */
+function recMime() { const c = ['audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm', 'audio/mp4']; try { return c.find(t => MediaRecorder.isTypeSupported(t)) || ''; } catch (e) { return ''; } }
+function recStart(stream) {
+  try {
+    const mime = recMime(), mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
+    const r = { mr, chunks: [], t0: Date.now(), mime: mr.mimeType || mime || 'audio/webm' };
+    mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
+    mr.start(2000); return r;
+  } catch (e) { return null; }
+}
+function recStop(r) {
+  return new Promise(res => {
+    if (!r || r.mr.state === 'inactive') return res(r && r.chunks.length ? new Blob(r.chunks, { type: r.mime }) : null);
+    r.mr.onstop = () => res(r.chunks.length ? new Blob(r.chunks, { type: r.mime }) : null);
+    try { r.mr.stop(); } catch (e) { res(null); }
+  });
+}
+function blobToDataURL(b) { return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); }); }
+async function recUpload(blob, secs, topic, kind, room) {
+  if (!blob || blob.size < 2000) return { ok:false, error:'empty' };
+  const du = await blobToDataURL(blob);
+  return call('speakrec', { audio: du, seconds: secs, topic, kind, room: room || '' });
+}
+
+
+/* ===== Mock (Listening + Reading, original content) ===== */
+let MKD = null, MK = { sec: 'L', ans: { L: {}, R: {} }, played: {} };
+try { const o = JSON.parse(localStorage.getItem('dq_mock2') || 'null'); if (o) { MK.ans = o.ans || MK.ans; MK.played = o.played || {}; } } catch (e) {}
+function mkSave() { try { localStorage.setItem('dq_mock2', JSON.stringify({ ans: MK.ans, played: MK.played })); } catch (e) {} }
+function mockCard() {
+  const M = S.mockLR; if (!M || !S.me || S.me.status !== 'active') return '';
+  if (!M.open && !M.L && !M.R) return '';
+  const st = k => M[k] ? '<span class="pill ok">✅ Submitted</span>' : '<span class="pill warn">To do</span>';
+  return '<div class="card mt"><h3>📝 Mock test · Listening + Reading</h3><p class="muted" style="font-size:14px;margin:6px 0 10px">Full mock: 4 listening sections (audio plays once) and 3 reading passages, 40 questions each. Answers are checked automatically. One submission per section. Use headphones and a quiet place.</p>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">🎧 Listening ' + st('L') + '</div><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">📖 Reading ' + st('R') + '</div>' +
+    (M.open ? '<button class="btn" onclick="mockOpen()">Open the mock</button>' : '') + '</div>';
+}
+async function mockOpen(sec) {
+  if (sec) MK.sec = sec;
+  if (!MKD) { app.innerHTML = '<div class="loader"><div class="muted">Loading mock…</div></div>'; try { MKD = await (await fetch('mockdata.json?t=' + Date.now())).json(); } catch (e) { app.innerHTML = '<div class="card mt center">Could not load the mock. Check your internet and try again.<button class="btn mt" onclick="load()">Back</button></div>'; return; } }
+  const M = S.mockLR, done = M && M[MK.sec];
+  let h = '<div class="card mt"><div style="display:flex;gap:8px"><button class="btn ' + (MK.sec === 'L' ? '' : 'ghost') + '" style="flex:1" onclick="mockOpen(\'L\')">🎧 Listening</button><button class="btn ' + (MK.sec === 'R' ? '' : 'ghost') + '" style="flex:1" onclick="mockOpen(\'R\')">📖 Reading</button></div></div>';
+  if (done) h += '<div class="card mt center"><span class="pill ok">✅ ' + (MK.sec === 'L' ? 'Listening' : 'Reading') + ' submitted. Results will be shared by your teacher.</span></div>';
+  else h += (MK.sec === 'L' ? mkListening() : mkReading()) + '<button class="btn block mt" id="mksend" onclick="mockSend()">Submit ' + (MK.sec === 'L' ? 'Listening' : 'Reading') + '</button><p class="muted" style="font-size:12px;margin:8px 0 0">Answers are saved on this phone while you work. After you submit, this section is final.</p>';
+  app.innerHTML = h + '<button class="btn ghost block mt" onclick="load()">← Back</button>';
+}
+function mkItem(g, it) {
+  const v = MK.ans[MK.sec][it.n] || '', n = it.n; let c;
+  const btn = (val, lab) => '<button class="btn ' + (v === val ? '' : 'ghost') + '" style="padding:8px 12px;margin:0 6px 6px 0;font-size:14px" onclick="mockSet(' + n + ',\'' + val + '\')">' + lab + '</button>';
+  if (g.type === 'tfng') c = btn('true', 'True') + btn('false', 'False') + btn('not given', 'Not given');
+  else if (g.type === 'yn') c = btn('yes', 'Yes') + btn('no', 'No') + btn('not given', 'Not given');
+  else if (g.type === 'mc') c = it.o.map((o, i) => { const L = 'abcd'[i]; return '<div onclick="mockSet(' + n + ',\'' + L + '\')" style="padding:8px 10px;margin:4px 0;border:2px solid ' + (v === L ? '#8B6CF0' : '#E4DAFF') + ';border-radius:12px;background:' + (v === L ? '#F0EAFF' : '#fff') + ';font-size:14px"><b>' + L.toUpperCase() + '</b> ' + esc(o) + '</div>'; }).join('');
+  else if (g.type === 'match') c = '<select onchange="mockSet(' + n + ',this.value,1)" style="padding:10px;border:2px solid #E4DAFF;border-radius:12px;font:700 15px Nunito,sans-serif"><option value="">Choose…</option>' + ['i','ii','iii','iv','v','vi','vii','viii','ix'].map(x => '<option value="' + x + '"' + (v === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>';
+  else if (g.type === 'letter') c = '<select onchange="mockSet(' + n + ',this.value,1)" style="padding:10px;border:2px solid #E4DAFF;border-radius:12px;font:700 15px Nunito,sans-serif"><option value="">Choose…</option>' + g.opts.split('').map(x => '<option value="' + x.toLowerCase() + '"' + (v === x.toLowerCase() ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>';
+  else c = '<input value="' + esc(v) + '" oninput="mockSet(' + n + ',this.value,1)" placeholder="Answer" style="width:100%;padding:10px;border:2px solid #E4DAFF;border-radius:12px;font:700 16px Nunito,sans-serif;box-sizing:border-box">';
+  const showQ = !(g.summary) ;
+  return '<div style="margin:12px 0"><div style="font-size:14px;margin-bottom:6px"><b>' + n + '</b> ' + (showQ ? esc(it.q).replace(/______/g, '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>') : 'Answer for gap ' + n) + '</div>' + c + '</div>';
+}
+function mkGroup(g) {
+  return '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #eee"><b>' + esc(g.title) + '</b><p class="muted" style="font-size:13px;margin:4px 0 6px">' + esc(g.inst) + '</p>' +
+    (g.heads ? '<div style="background:#F6F2FF;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:6px">' + g.heads.map(x => '<div>' + esc(x) + '</div>').join('') + '</div>' : '') +
+    (g.head ? '<div style="font-weight:800;text-align:center;margin:6px 0">' + esc(g.head) + '</div>' : '') +
+    (g.summary ? '<div style="background:#F6F2FF;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:6px">' + esc(g.summary).replace(/\((\d+)\) ______/g, '<b>($1)</b> <u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>') + '</div>' : '') +
+    g.items.map(it => mkItem(g, it)).join('') + '</div>';
+}
+function mkReading() {
+  return MKD.R.passages.map(ps => {
+    const gs = MKD.R.groups.filter(g => g.p === ps.id);
+    return '<div class="card mt"><b>Reading Passage ' + ps.id + ' · Questions ' + ps.range + '</b><div style="font-size:17px;font-weight:800;margin:8px 0">' + esc(ps.title) + '</div>' +
+      ps.paras.map(p => '<p style="font-size:14px;line-height:1.5;margin:8px 0"><b>' + p[0] + '</b>&nbsp; ' + esc(p[1]) + '</p>').join('') + gs.map(mkGroup).join('') + '</div>';
+  }).join('');
+}
+function mkListening() {
+  return '<div class="card mt"><div style="font-size:14px">🎧 Each recording plays <b>once</b>. Press play when you are ready. You cannot pause or replay it, as in the real test. Answer while you listen.</div></div>' +
+    MKD.L.sections.map(sc => '<div class="card mt"><b>' + esc(sc.title) + ' · Questions ' + sc.range + '</b>' +
+      ((MK.played[sc.id] && !PREVMK) ? '<div class="muted" style="font-size:13px;margin:8px 0">✔ Audio played.</div>' : '<button class="btn block" id="mkpl' + sc.id + '" style="margin:10px 0" onclick="mkPlay(' + sc.id + ')">▶ Play section ' + sc.id + '</button>') +
+      sc.groups.map(mkGroup).join('') + '</div>').join('');
+}
+const PREVMK = !!new URLSearchParams(location.search).get('preview');
+let MKA = null;
+function mkPlay(id) {
+  const b = $('#mkpl' + id); if (MKA) return toast('Another recording is playing.');
+  const sc = MKD.L.sections.find(s => s.id === id);
+  MKA = new Audio(sc.audio);
+  b.disabled = true; b.textContent = '⏳ Loading…';
+  MKA.onplaying = () => { if (!PREVMK) { MK.played[id] = 1; mkSave(); } b.textContent = PREVMK ? '🔊 Playing (preview: replay allowed)' : '🔊 Playing… (once only)'; };
+  MKA.onended = () => { MKA = null; b.textContent = PREVMK ? '▶ Play again (preview)' : '✔ Audio played'; b.disabled = !!PREVMK ? false : true; };
+  MKA.onerror = () => { MKA = null; b.disabled = false; b.textContent = '▶ Play section ' + id + ' (retry)'; toast('Could not load the audio. Try again.'); };
+  MKA.play().catch(() => { MKA = null; b.disabled = false; b.textContent = '▶ Play section ' + id; toast('Tap play again.'); });
+}
+function mockSet(n, v, quiet) { MK.ans[MK.sec][n] = v; mkSave(); if (!quiet) { const y = window.scrollY; mockOpen().then(() => window.scrollTo(0, y)); } }
+async function mockSend() {
+  const a = []; let empty = 0;
+  for (let n = 1; n <= 40; n++) { const v = String(MK.ans[MK.sec][n] || '').trim(); a.push(v); if (!v) empty++; }
+  if (new URLSearchParams(location.search).get('preview')) return toast('Preview only: nothing was sent');
+  if (empty > 0 && !(await confirmBox(empty + ' questions are empty. Submit anyway? You cannot change it later.'))) return;
+  const b = $('#mksend'); b.disabled = true; b.textContent = 'Checking…';
+  const r = await call('mocklr', { section: MK.sec, answers: a });
+  if (!r.ok) { b.disabled = false; b.textContent = 'Submit'; return toast(ERR[r.error] || r.error); }
+  haptic('medium'); S.mockLR = S.mockLR || {}; S.mockLR[MK.sec] = { done: 1 };
+  celebrate((MK.sec === 'L' ? 'Listening' : 'Reading') + ' done! ' + (MK.sec === 'L' ? '🎧' : '📖'), 'Your answers were received. Results will be shared by your teacher. Well done, ' + ((S && S.me && S.me.name) || '') + '!'); mockOpen();
+}
+/* ===== solo ===== */
+let SO = {};
+const SHADOW_FROM = 12;
+function isShadow() { return (S && S.dayNo >= SHADOW_FROM) || (S && S.trial && S.dayNo === 2) || new URLSearchParams(location.search).get('preview') === 'shadow'; }
+function shadowHtml() {
+  return '<div class="card mt"><b>🎧 Today\'s shadowing task</b><ol style="margin:8px 0 0 18px;padding:0"><li style="margin-bottom:6px">Pick ONE clip of 30–60 seconds with a transcript (TED, BBC 6 Minute English, English with Lucy, Rachel\'s English…).</li><li style="margin-bottom:6px">Listen twice while reading the text. Mark the stress and pauses.</li><li style="margin-bottom:6px">Shadow it slowly, phrase by phrase, then at normal speed with the speaker.</li><li style="margin-bottom:6px">Press record and shadow the clip out loud (1+ minute). Copy the rhythm, stress and melody, not only the words.</li></ol></div>' +
+    shadowVidCard();
+}
+const SV = { w: 0, max: 0, last: 0, sent: false };
+function shadowVidCard() {
+  const done = S && S.shadowVid, prev = new URLSearchParams(location.search).get('preview');
+  return '<div class="card mt" id="svcard"><b>🎬 Bonus lesson: shadowing (optional)</b><p class="muted" style="margin:6px 0" id="svnote">' + (done ? '✅ You watched it to the end. +8 points received.' : 'Watch the whole 4-minute lesson to the end and get <b>+8 points</b>. Only a full watch counts, you cannot skip ahead.') + '</p>' +
+    '<video id="svvid" src="shadowing.mp4" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000" ontimeupdate="svTick(this)" onseeking="svSeek(this)" onended="svEnd(this)"></video></div>';
+}
+function svTick(v) {
+  if (v.seeking || v.paused) { SV.last = v.currentTime; return; }
+  const d = v.currentTime - SV.last;
+  if (d > 0 && d < 1.5) SV.w += d;
+  SV.last = v.currentTime; if (v.currentTime > SV.max) SV.max = v.currentTime;
+}
+function svSeek(v) { if (v.currentTime > SV.max + 1.5) { v.currentTime = SV.max; } SV.last = v.currentTime; }
+async function svEnd(v) {
+  if (SV.sent || (S && S.shadowVid)) return;
+  const need = Math.max(30, (v.duration || 264) * 0.95);
+  const note = document.getElementById('svnote');
+  if (SV.w < need) { if (note) note.textContent = 'You skipped part of the video. Watch it from start to end to get the points.'; return; }
+  if (new URLSearchParams(location.search).get('preview') && !new URLSearchParams(location.search).get('real')) { if (note) note.textContent = 'Preview: watched fully (' + Math.round(SV.w) + ' s). Nothing sent.'; return; }
+  SV.sent = true;
+  let r; try { r = await call('shadowwatch', { secs: Math.round(SV.w) }); } catch (e) { r = null; }
+  if (r && r.ok) { if (S) S.shadowVid = true; haptic('medium'); if (note) note.textContent = '✅ You watched it to the end. +8 points received.'; celebrate(r.points ? '+8 points! 🎬' : 'Already counted', 'Thanks for watching the whole lesson.'); load(); }
+  else { SV.sent = false; if (note) note.textContent = '❌ Could not save. Play the end of the video again.'; }
+}
+function soloStop() { clearInterval(SO.tick); try { SO.stream && SO.stream.getTracks().forEach(t => t.stop()); } catch (e) {} SO.stream = null; }
+function soloStart() {
+  soloStop(); speakStop(); SO = { cue: CUES[Math.floor(Math.random() * CUES.length)] };
+  const cue = SO.cue, p1 = P1[Math.floor(Math.random() * P1.length)];
+  if (isShadow()) {
+    SO.cue = ['Shadowing task', [], []];
+    app.innerHTML = '<div class="card center mt"><div style="font-weight:800">🎧 Shadowing · required today · +5 points</div><p class="muted" style="font-size:13px;margin:6px 0">Record yourself shadowing your clip (at least 1 minute, up to 10). The recording is sent to you in the bot and to the teacher.</p>' +
+      '<div id="sost" style="font-weight:800;margin:8px 0">Ready</div><div id="sotm" style="font-size:40px;font-weight:800">00:00</div>' +
+      '<button class="btn" id="sorec" style="margin-top:10px" onclick="soloRec()">🔴 Start recording</button>' +
+      '<button class="btn ghost" style="margin-top:8px" onclick="soloBack()">← Back</button></div>' + shadowHtml();
+    return;
+  }
+  app.innerHTML = '<div class="card center mt"><div style="font-weight:800">🎙 Record my speaking · +5 points</div><p class="muted" style="font-size:13px;margin:6px 0">Answer Part 1, Part 2 and Part 3 below (at least 1 minute, up to 10). Earn +5 points once a day. Your recording is sent to you in the bot; only you and the admin can hear it.</p>' +
+    '<div id="sost" style="font-weight:800;margin:8px 0">Ready</div><div id="sotm" style="font-size:40px;font-weight:800">00:00</div>' +
+    '<button class="btn" id="sorec" style="margin-top:10px" onclick="soloRec()">🔴 Start recording</button>' +
+    '<button class="btn ghost" style="margin-top:8px" onclick="soloBack()">← Back</button></div>' +
+    p1Html(p1) +
+    '<div class="card mt"><b>Part 2 · ' + esc(cue[0]) + '</b><p class="muted" style="margin:6px 0">You should say:</p><ul style="margin:0 0 6px 18px;padding:0">' + cue[1].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+    '<div class="card mt"><b>Part 3 · Discussion</b><ol style="margin:8px 0 0 18px;padding:0">' + cue[2].map(x => '<li style="margin-bottom:6px">' + esc(x) + '</li>').join('') + '</ol></div>';
+}
+function soloBack() { soloStop(); load(); }
+async function soloRec() {
+  const b = $('#sorec');
+  if (SO.rec) return soloFinish();
+  try { SO.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { $('#sost').textContent = '❌ Microphone is blocked. Allow it in your phone settings and try again.'; return; }
+  SO.rec = recStart(SO.stream);
+  if (!SO.rec) { $('#sost').textContent = '❌ Recording is not supported on this device.'; soloStop(); return; }
+  SO.t0 = Date.now(); $('#sost').textContent = '🔴 Recording…'; b.textContent = '⏹ Stop and send';
+  SO.tick = setInterval(() => { const s = Math.floor((Date.now() - SO.t0) / 1000); $('#sotm').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); if (s >= 600) soloFinish(); }, 500);
+}
+async function soloFinish() {
+  if (SO.sending) return; SO.sending = true;
+  const secs = Math.floor((Date.now() - SO.t0) / 1000); clearInterval(SO.tick);
+  const b = $('#sorec'); if (b) { b.disabled = true; b.textContent = 'Sending…'; }
+  const blob = await recStop(SO.rec); soloStop();
+  if (secs < 5 || !blob) { $('#sost').textContent = 'Too short. Try again.'; SO = { cue: SO.cue }; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } return; }
+  if (new URLSearchParams(location.search).get('preview') && !new URLSearchParams(location.search).get('real')) { toast('Preview only: nothing was sent'); $('#sost').textContent = 'Preview only: nothing was sent (' + secs + ' s recorded).'; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } SO = { cue: SO.cue }; return; }
+  let r; try { r = await recUpload(blob, secs, SO.cue[0], 'solo'); } catch (e) { r = { ok:false }; }
+  if (r && r.ok) { haptic('medium'); toast('✅ Sent to you in the bot'); celebrate(r.points ? '+5 points! 🎙' : 'Recorded! 🎙', 'Your recording was sent to you in the bot, ' + ((S && S.me && S.me.name) || '') + '.' + (r.points ? ' ⭐ +5 points' : '')); load(); }
+  else { $('#sost').textContent = '❌ Could not send the recording. Try again.'; SO = { cue: SO.cue }; if (b) { b.disabled = false; b.textContent = '🔴 Start recording'; } }
+}
+
+function loadPeerJs() {
+  return new Promise((res, rej) => { if (window.Peer) return res(); const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = res; s.onerror = () => rej(new Error('peerjs')); document.head.appendChild(s); });
+}
+function spStatus(t) { const e = $('#spst'); if (e) e.textContent = t; }
+async function speakCall(info) {
+  const cue = cueFor(info.room);
+  const tile = (n, lbl) => '<div style="flex:1;min-width:0"><div style="width:56px;height:56px;border-radius:50%;margin:0 auto 6px;background:linear-gradient(135deg,#B9A3FF,#8B6CF0);color:#fff;font:800 24px Nunito,sans-serif;display:flex;align-items:center;justify-content:center">' + esc(String(n || '?').trim().charAt(0).toUpperCase()) + '</div><div style="font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n || 'Partner') + '</div><div class="muted" style="font-size:12px">' + lbl + '</div></div>';
+  const myName = (S && S.me && S.me.name) || 'You';
+  app.innerHTML = '<div class="card center mt"><div style="font-weight:800;margin-bottom:10px">' + (info.demo ? '👀 Demo · ' : '') + '🎤 Speaking practice</div><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">' + tile(myName, 'You') + '<div style="font-size:22px">🎙️</div>' + tile(info.partner || 'Partner', 'Partner') + '</div><div id="spst" style="font-weight:800;margin:8px 0">Asking for the microphone…</div><div id="spdiag" class="muted" style="font-size:12px"></div>' +
+    '<div id="sptm" style="font-size:40px;font-weight:800">00:00</div><div class="muted" id="spgoal" style="font-size:13px">Talk for 5 minutes to earn +5 points</div><div class="muted" style="font-size:12px;margin-top:4px">🔴 Your own voice is recorded and sent to you in the bot. Only you and the admin can hear it.</div>' +
+    '<button class="btn ghost" id="spmute" style="margin-top:12px;display:none" onclick="speakMute()">🔇 Mute</button>' +
+    '<button class="btn" style="margin-top:8px;background:#FF8FA3" onclick="speakEnd()">End call</button></div>' +
+    p1Html(p1For(info.room)) +
+    '<div class="card mt"><b>Part 2 · ' + esc(cue[0]) + '</b><p class="muted" style="margin:6px 0">You should say:</p><ul style="margin:0 0 6px 18px;padding:0">' + cue[1].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+    '<p class="muted" style="font-size:13px">One of you speaks for ~1-2 minutes, then switch. Then discuss Part 3.</p></div>' +
+    '<div class="card mt"><b>Part 3 · Discussion</b><ol style="margin:8px 0 0 18px;padding:0">' + cue[2].map(x => '<li style="margin-bottom:6px">' + esc(x) + '</li>').join('') + '</ol></div>';
+  try { SP.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { spStatus('❌ Microphone is blocked. Allow it in your phone settings and try again.'); return; }
+  if (info.demo) { spStatus('✅ Microphone works. (Demo: no partner)'); speakTimer(); return; }
+  spStatus('Connecting…');
+  try { await loadPeerJs(); } catch (e) { return spStatus('❌ Could not load the call library. Check your internet.'); }
+  const opt = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }, { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }] } };
+  if (SPQ.get('ph')) { opt.host = SPQ.get('ph'); opt.port = +SPQ.get('pp') || 9000; opt.path = '/'; opt.secure = SPQ.get('ps') === '1'; }
+  const me = info.room + '-' + info.role, other = info.room + '-' + (info.role === 'a' ? 'b' : 'a');
+  SP.peer = new Peer(me, opt);
+  const attach = c => {
+    SP.call = c;
+    try { const pc = c.peerConnection; if (pc) pc.addEventListener('iceconnectionstatechange', () => { const dg = $('#spdiag'); if (dg) dg.textContent = 'Network: ' + pc.iceConnectionState; }); } catch (e) {}
+    c.on('stream', rs => { const a = new Audio(); a.srcObject = rs; a.autoplay = true; a.playsInline = true; document.body.appendChild(a); a.play().catch(() => {}); spStatus('✅ Connected. Speak!'); const m = $('#spmute'); if (m) m.style.display = ''; speakTimer(); });
+    c.on('close', () => { spStatus('Call ended'); });
+  };
+  SP.peer.on('open', () => {
+    spStatus('Connecting… waiting for your partner'); { const dg = $('#spdiag'); if (dg) dg.textContent = 'Server: connected'; }
+    setTimeout(() => { if (!SP.t0 && $('#spdiag')) $('#spdiag').textContent += ' · still connecting. Ask your partner to keep the app open, or tap End call and try again.'; }, 25000);
+    if (info.role === 'a') SP.peer.on('call', c => { c.answer(SP.stream); attach(c); });
+    else { const dial = () => { if (SP.t0 || !SP.peer) return; attach(SP.peer.call(other, SP.stream)); }; dial(); SP.redial = setInterval(() => { if (SP.t0 || !SP.peer) return clearInterval(SP.redial); dial(); }, 4000); }
+  });
+  SP.peer.on('error', e => { if (e.type === 'peer-unavailable') return; { spStatus('❌ Connection problem: ' + e.type); const dg = $('#spdiag'); if (dg) dg.textContent = 'Error: ' + e.type + (e.message ? ' · ' + String(e.message).slice(0, 80) : ''); } });
+  SP.room = info.room;
+}
+function speakTimer() {
+  if (SP.t0) return; SP.t0 = Date.now();
+  if (SP.stream && !SP.rec) SP.rec = recStart(SP.stream);
+  SP.tick = setInterval(() => {
+    const s = Math.floor((Date.now() - SP.t0) / 1000), el = $('#sptm'); if (el) el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    if (s >= 300 && !SP.reported && SP.room && SP.room.indexOf('demo') < 0) { SP.reported = true; call('speakdone', { room: SP.room, seconds: s }).then(r => { if (r && r.points) { celebrate('+5 points! 🎤', 'Great speaking practice, ' + ((S && S.me && S.me.name) || '') + '!'); } }); }
+  }, 500);
+}
+function speakMute() { SP.muted = !SP.muted; SP.stream.getAudioTracks().forEach(t => t.enabled = !SP.muted); $('#spmute').textContent = SP.muted ? '🎙 Unmute' : '🔇 Mute'; }
+async function speakEnd() {
+  const s = SP.t0 ? Math.floor((Date.now() - SP.t0) / 1000) : 0, room = SP.room, rec = SP.rec, cue = room ? cueFor(room) : null, demo = room && room.indexOf('demo') >= 0;
+  clearInterval(SP.redial);
+  const blob = rec ? await recStop(rec) : null;
+  if (room && !demo && s >= 60 && !SP.reported) { try { const r = await call('speakdone', { room, seconds: s }); if (r && r.points) toast('⭐ +5 points'); } catch (e) {} }
+  speakStop(); SP = {};
+  if (blob && s >= 20) { toast('Sending your recording to the bot…'); try { await recUpload(blob, s, cue ? cue[0] : '', 'call', demo ? '' : room); } catch (e) {} }
+  load();
+}
+
+let FB = { rating: 0, join: '' };
+function fbCard() {
+  if (!S.trial || S.fbDone) return '';
+  const r = S.todayResult;
+  const ready = S.trial.phase === 'after' || (S.trial.day === 3 && ((r && r.passed) || S.attemptsLeft <= 0));
+  if (!ready) return '';
+  const stars = [1,2,3,4,5].map(n => '<span class="fbs" id="fbs' + n + '" onclick="fbRate(' + n + ')" style="font-size:30px;cursor:pointer;opacity:.35">⭐</span>').join('');
+  const opt = (v, t) => '<button class="btn ghost" id="fbj_' + v + '" onclick="fbJoin(\'' + v + '\')">' + t + '</button> ';
+  return '<div class="card mt"><b>📝 Your feedback</b><p class="muted" style="margin:6px 0">It takes 1 minute and helps us a lot.</p>' +
+    '<div style="margin:8px 0">' + stars + '</div>' +
+    '<textarea id="fbl" rows="2" maxlength="800" placeholder="What did you like?" style="width:100%;border-radius:12px;padding:8px;margin-bottom:6px"></textarea>' +
+    '<textarea id="fbi" rows="2" maxlength="800" placeholder="What was hard or should be better?" style="width:100%;border-radius:12px;padding:8px;margin-bottom:6px"></textarea>' +
+    '<div class="muted" style="margin:6px 0">Would you join the main challenge?</div>' + opt('yes','Yes') + opt('maybe','Maybe') + opt('no','No') +
+    '<div style="margin-top:10px"><button class="btn" onclick="fbSend()">Send feedback</button></div></div>';
+}
+function fbRate(n) { FB.rating = n; for (let i = 1; i <= 5; i++) { const e = document.getElementById('fbs' + i); if (e) e.style.opacity = i <= n ? '1' : '.35'; } }
+function fbJoin(v) { FB.join = v; ['yes','maybe','no'].forEach(x => { const e = document.getElementById('fbj_' + x); if (e) e.style.outline = x === v ? '2px solid #6C54BE' : 'none'; }); }
+async function fbSend() {
+  if (!FB.rating) { toast('Please choose a rating ⭐'); return; }
+  let r; try { r = await call('feedback', { rating: FB.rating, liked: document.getElementById('fbl').value, improve: document.getElementById('fbi').value, join: FB.join }); } catch (e) { r = { ok: false }; }
+  if (r && r.ok) { S.fbDone = true; toast('Thank you! 💜'); home(); } else toast('Could not send, try again');
+}
+
+function card(icon, title, sub, actions) {
+  return '<div class="today" style="margin:0"><span class="ico i-' + icon + '"></span><div class="meta"><h3>' + esc(title) + '</h3><div class="muted" style="font-size:14px;margin:4px 0 10px">' + esc(sub) + '</div>' + actions + '</div></div>';
+}
+function tile(cls, icon, lbl, val, sub) {
+  return '<div class="tile ' + cls + '"><span class="ico i-' + icon + '"></span><div class="lbl">' + lbl + '</div><div class="val">' + val + '</div><div class="sub">' + sub + '</div></div>';
+}
+function fmt(d){ const [y,m,dd]=d.split('-'); return dd+'.'+m+'.'+y; }
+
+async function freeze() {
+  const ok = await confirmBox('Freeze today? You have ' + S.stats.freezesLeft + ' left this month.');
+  if (!ok) return;
+  const r = await call('freeze');
+  if (!r.ok) return toast(ERR[r.error] || r.error);
+  haptic('medium'); toast('❄️ Today is frozen'); load();
+}
+function confirmBox(t){ return new Promise(res => { try { tg.showConfirm(t, res); } catch (e) { res(window.confirm(t)); } }); }
+
+async function startQuiz() {
+  app.innerHTML = '<div class="loader"><span class="ico i-' + S.task.skill + '"></span><div class="muted">Preparing questions…</div></div>';
+  PV = null; Q = await call('task');
+  if (!Q.ok) { toast(ERR[Q.error] || Q.error); return load(); }
+  answers = new Array(Q.questions.length).fill(null); qi = 0; gate = !!Q.questions[0].sec;
+  const sv = progLoad();
+  if (sv && sv.n === Q.questions.length && sv.h === progHash()) { answers = sv.a; qi = Math.min(sv.i || 0, Q.questions.length - 1); gate = false; toast('Continuing where you stopped ▶️'); }
+  renderQ();
+}
+function progKey() { let u = ''; try { u = tg.initDataUnsafe.user.id; } catch (e) {} return 'dq_prog_' + u + '_' + (S && S.today) + '_' + (S && S.dayNo); }
+function progHash() { return String((Q.questions[0].q || '').length) + ':' + String((Q.questions[Q.questions.length - 1].q || '').length); }
+function progSave() { if (PV || !Q) return; try { localStorage.setItem(progKey(), JSON.stringify({ a: answers, i: qi, n: Q.questions.length, h: progHash() })); } catch (e) {} }
+function progLoad() { try { return JSON.parse(localStorage.getItem(progKey())); } catch (e) { return null; } }
+function progClear() { try { localStorage.removeItem(progKey()); } catch (e) {} }
+function introFor(i) {
+  const q = Q.questions[i];
+  if (!q.sec) return Q.intro || '';
+  for (let k = i; k >= 0 && Q.questions[k].sec === q.sec; k--) if (Q.questions[k].intro) return Q.questions[k].intro;
+  return i === 0 ? Q.intro : '';
+}
+function plinkFor(i) {
+  const q = Q.questions[i];
+  if (!q.sec) return '';
+  for (let k = i; k >= 0 && Q.questions[k].sec === q.sec; k--) if (Q.questions[k].plink) return Q.questions[k].plink;
+  return '';
+}
+function partList() { const o = []; Q.questions.forEach(x => { if (x.sec && o.indexOf(x.sec) < 0) o.push(x.sec); }); return o; }
+function gateScreen() {
+  const q = Q.questions[qi], ps = partList(), cur = ps.indexOf(q.sec);
+  const n = Q.questions.filter(x => x.sec === q.sec).length;
+  const steps = ps.map((p, i) => '<div class="opt" style="padding:10px 12px;margin:6px 0;' + (i === cur ? 'border-color:#8B6CF0;background:#F3EEFF' : '') + '">' + (i < cur ? '✅ ' : i === cur ? '▶️ ' : '🔒 ') + esc(p) + '</div>').join('') +
+    '<div class="opt" style="padding:10px 12px;margin:6px 0">🔒 ✍️ Writing (after the quiz)</div>';
+  app.innerHTML = '<div class="card"><div class="qtop"><span class="ico i-' + Q.skill + '"></span><div><div class="pill">Step ' + (cur + 1) + ' of ' + ps.length + '</div><h3 style="margin-top:4px">' + esc(q.sec) + '</h3></div></div>' +
+    '<p class="muted" style="font-size:14px">' + n + ' questions in this part.</p>' + steps +
+    (cur === 0 && S.task.link ? '<button class="btn ghost mt" onclick="openLink()">🎧 Watch / listen first</button> ' : '') +
+    (q.plink ? '<button class="btn ghost mt" onclick="openUrl(\'' + q.plink + '\')">🎧 Listen to the podcast</button> ' : '') +
+    '<button class="btn block mt" onclick="' + (q.cards ? 'flash(0,false)' : 'gate=false;renderQ()') + '">' + (q.cards ? 'Study the flashcards' : 'Start this part') + '</button></div>';
+}
+function flash(i, back) {
+  const cs = Q.questions[qi].cards, c = cs[i], last = i === cs.length - 1;
+  app.innerHTML = '<div class="card center"><div class="pill">🃏 Flashcards · ' + (i + 1) + '/' + cs.length + '</div>' +
+    '<div onclick="flash(' + i + ',' + (!back) + ')" style="cursor:pointer;margin:14px 0;min-height:190px;border-radius:22px;padding:22px 18px;display:flex;flex-direction:column;justify-content:center;gap:10px;box-shadow:0 10px 24px rgba(108,84,190,.18);background:' + (back ? 'linear-gradient(135deg,#F3EEFF,#E6DDFF)' : 'linear-gradient(135deg,#8B6CF0,#B79BFF)') + ';color:' + (back ? 'var(--ink)' : '#fff') + '">' +
+      (back ? '<div style="font-weight:800;font-size:16px">' + esc(c.b) + '</div><div class="muted" style="font-size:15px;font-style:italic">' + esc(c.e) + '</div>'
+            : '<div style="font-weight:900;font-size:26px">' + esc(c.f) + '</div><div style="opacity:.85;font-size:13px">tap to flip</div>') + '</div>' +
+    '<div style="display:flex;gap:10px">' + (i > 0 ? '<button class="btn ghost" onclick="flash(' + (i - 1) + ',false)">←</button>' : '') +
+    (last ? '<button class="btn block" onclick="gate=false;renderQ()">I\'m ready: start the quiz</button>' : '<button class="btn block" onclick="flash(' + (i + 1) + ',false)">Next card</button>') + '</div>' +
+    '<p class="muted" style="font-size:13px;margin-top:10px">Tip: learn the whole phrase as one chunk, not single words.</p></div>';
+}
+function renderQ() {
+  if (gate && Q.questions[qi].sec) return gateScreen();
+  const q = Q.questions[qi];
+  const dots = Q.questions.map((_, i) => '<i class="' + (i <= qi ? 'on' : '') + '"></i>').join('');
+  app.innerHTML =
+    '<div class="card">' + (PV ? '<div class="pill" style="margin-bottom:8px">👀 Preview · Day ' + PV.day + ' · answers shown</div>' : '') + '<div class="qtop"><span class="ico i-' + Q.skill + '"></span><div><div class="pill">' + esc(Q.skillName) + '</div><h3 style="margin-top:4px">' + esc(Q.title) + '</h3></div></div>' +
+    '<div class="dots">' + dots + '</div>' +
+    (q.sec ? '<div class="pill mt">' + esc(q.sec) + '</div>' : '') +
+    (introFor(qi) ? '<div class="passage mt">' + esc(introFor(qi)) + '</div>' : '') +
+    (plinkFor(qi) ? '<button class="btn mt" onclick="openUrl(\'' + plinkFor(qi) + '\')">🎧 Listen to the podcast</button>' : '') +
+    '<div class="muted" style="font-weight:800;font-size:13px">Question ' + (qi + 1) + '/' + Q.questions.length + '</div>' +
+    '<div class="q">' + q.q + '</div>' +
+    q.options.map((o, i) => '<button class="opt' + (PV ? (i === q.a ? ' right' : '') : (answers[qi] === i ? ' sel' : '')) + '" onclick="' + (PV ? '' : 'pick(' + i + ')') + '">' + (PV && i === q.a ? '✅ ' : '') + esc(o) + '</button>').join('') +
+    (PV && q.why ? '<div class="why">💡 ' + esc(q.why) + '</div>' : '') +
+    '<div style="display:flex;gap:10px;margin-top:6px">' +
+      (qi > 0 ? '<button class="btn ghost" onclick="qi--;gate=false;renderQ()">←</button>' : '') +
+      '<button class="btn block" id="nx" ' + (answers[qi] == null && !PV ? 'disabled' : '') + ' onclick="next()">' + (qi === Q.questions.length - 1 ? (PV ? 'Finish' : 'Submit') : 'Next') + '</button>' +
+    '</div></div>';
+}
+function pick(i){ answers[qi] = i; progSave(); haptic(); renderQ(); }
+async function next() {
+  if (PV && qi === Q.questions.length - 1) return previewEnd();
+  if (qi < Q.questions.length - 1) { qi++; progSave(); gate = !!(Q.questions[qi].sec && Q.questions[qi].sec !== Q.questions[qi - 1].sec); return renderQ(); }
+  const b = $('#nx'); b.disabled = true; b.textContent = 'Checking…';
+  const r = await call('submit', { answers });
+  if (!r.ok) { toast(ERR[r.error] || r.error); return load(); }
+  progClear();
+  try { tg.HapticFeedback.notificationOccurred(r.passed ? 'success' : 'error'); } catch (e) {}
+  result(r);
+  if (r.passed) celebrate('Congratulations, ' + ((S && S.me && S.me.name) || '') + '! 🎉', 'You passed the quiz (' + r.score + '/' + r.total + '). One last step: your writing.');
+}
+function celebrate(title, sub) {
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(40,25,90,.55);padding:24px';
+  ov.innerHTML = '<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><div style="position:relative;background:#fff;border-radius:26px;padding:26px 22px;text-align:center;max-width:320px;box-shadow:0 20px 50px rgba(0,0,0,.3)"><div style="font-size:54px">🎆</div><div style="font-weight:900;font-size:22px;margin:6px 0">' + esc(title) + '</div><div class="muted" style="font-size:15px;margin-bottom:14px">' + esc(sub) + '</div><button class="btn block" id="cclose">Thank you! 💜</button></div>';
+  document.body.appendChild(ov);
+  const cv = ov.querySelector('canvas'), ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#8B6CF0', '#FFC761', '#FF8FA3', '#8FB6FF', '#7ED6A5', '#fff'];
+  const P = [];
+  function burst(x, y, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 6; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 70 + Math.random() * 40, c: cols[(Math.random() * cols.length) | 0], r: 2 + Math.random() * 3 }); } }
+  let t = 0, raf;
+  (function loop() {
+    t++;
+    if (t % 18 === 1 && t < 110) burst(cv.width * (0.15 + Math.random() * 0.7), cv.height * (0.15 + Math.random() * 0.35), 55);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.vx *= 0.99; p.life--; ctx.globalAlpha = Math.max(0, p.life / 60); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); });
+    for (let i = P.length - 1; i >= 0; i--) if (P[i].life <= 0) P.splice(i, 1);
+    raf = requestAnimationFrame(loop);
+  })();
+  ov.querySelector('#cclose').onclick = () => { cancelAnimationFrame(raf); ov.remove(); };
+  try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+}
+function result(r) {
+  const rev = r.review.map((x, i) =>
+    '<div class="mt"><div style="font-weight:800">' + (i + 1) + '. ' + x.q + '</div>' +
+    (x.correct == null
+      ? '<div class="opt ' + (x.ok ? 'right' : 'wrong') + '" style="padding:10px 12px;margin:6px 0">' + (x.ok ? '✅ ' : '❌ ') + esc(x.options[x.your]) + '</div>'
+      : x.options.map((o, j) => (j === x.correct || j === x.your) ? '<div class="opt ' + (j === x.correct ? 'right' : 'wrong') + '" style="padding:10px 12px;margin:6px 0">' + (j === x.correct ? '✅ ' : '❌ ') + esc(o) + '</div>' : '').join('')) +
+    (x.why ? '<div class="why">💡 ' + esc(x.why) + '</div>' : '') + '</div>').join('');
+  app.innerHTML =
+    '<div class="card center"><span class="ico i-' + (r.passed ? 'trophy' : 'streak') + '" style="--s:110px"></span>' +
+    '<div class="score">' + r.score + '/' + r.total + '</div>' +
+    '<h2>' + (r.passed ? 'Great! Today\'s task is done 🎉' : 'Not passed this time') + '</h2>' +
+    '<p class="muted">' + (r.passed ? 'Your streak goes on. See you tomorrow!' : (r.attemptsLeft > 0 ? 'You have ' + r.attemptsLeft + ' more attempt(s). Rethink your wrong answers.' : 'No attempts left. Be sure to do it tomorrow!')) + '</p>' +
+    (!r.passed && r.attemptsLeft > 0 ? '<button class="btn" onclick="startQuiz()">Try again</button> ' : '') +
+    '<button class="btn ghost" onclick="load()">Home</button></div>' +
+    '<div class="card mt"><h3>Answer review</h3>' + rev + '</div>';
+}
+load();
+</script>
+</body>
+</html>
