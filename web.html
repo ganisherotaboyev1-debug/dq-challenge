@@ -142,6 +142,9 @@ h1,h2,h3{margin:0;font-weight:900;letter-spacing:-.2px}
 const API_URL = 'https://script.google.com/macros/s/AKfycbwEffd4MpwOc8jkS5Ao0fvoiMTXNWf5D8aJ9LIxidMsuxwPmFiczhiLN83NbDsqgdM3/exec';
 // ====================================================
 const tg = window.Telegram && Telegram.WebApp;
+let LOGIN = null; try { LOGIN = JSON.parse(localStorage.getItem('dq_login') || 'null'); } catch (e) {}
+function onTgAuth(u) { try { localStorage.setItem('dq_login', JSON.stringify(u)); } catch (e) {} LOGIN = u; location.reload(); }
+function logoutWeb() { try { localStorage.removeItem('dq_login'); } catch (e) {} location.reload(); }
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#ECE6FB'); tg.setBackgroundColor('#ECE6FB'); } catch (e) {} }
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -149,7 +152,7 @@ const SK = { vocab:'Vocabulary', reading:'Reading', grammar:'Grammar', listening
 let S = null, Q = null, answers = [], qi = 0, gate = false;
 
 async function call(action, extra) {
-  const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, initData: tg ? tg.initData : '' }, extra || {})) });
+  const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, initData: tg ? tg.initData : '', login: (tg && tg.initData) ? null : LOGIN }, extra || {})) });
   return res.json();
 }
 function haptic(t){ try{ tg.HapticFeedback.impactOccurred(t||'light'); }catch(e){} }
@@ -211,8 +214,15 @@ async function load() {
     app.innerHTML = '<div class="card center"><div class="pill">👀 Admin preview of Monday (Day 12) · nothing is sent or saved</div></div>' + speakCard() + shadowHtml(); return;
   }
   if (pv && tg && tg.initData) return previewScreen(Math.max(1, +pv || 1));
-  if (!tg || !tg.initData) { app.innerHTML = '<div class="card center mt"><span class="ico i-mascot" style="--s:120px"></span><h2>Open inside Telegram</h2><p class="muted">@reportgirlsbot → Challenge button</p></div>'; return; }
+  if ((!tg || !tg.initData) && !LOGIN) {
+    app.innerHTML = '<div class="card center mt"><span class="ico i-mascot" style="--s:120px"></span><h2>Girlhood Challenge</h2><p class="muted">Log in with your Telegram account</p><div id="tglogin" style="margin-top:14px;display:flex;justify-content:center"></div></div>';
+    const sc = document.createElement('script'); sc.async = true; sc.src = 'https://telegram.org/js/telegram-widget.js?22';
+    sc.setAttribute('data-telegram-login', 'reportgirlsbot'); sc.setAttribute('data-size', 'large'); sc.setAttribute('data-radius', '14'); sc.setAttribute('data-onauth', 'onTgAuth(user)'); sc.setAttribute('data-request-access', 'write');
+    document.getElementById('tglogin').appendChild(sc); return;
+  }
+  if (LOGIN && !(tg && tg.initData) && !document.getElementById('lgo')) { const l = document.createElement('a'); l.id = 'lgo'; l.textContent = 'Log out'; l.style.cssText = 'position:fixed;top:10px;right:14px;font-size:13px;color:#6C54BE;cursor:pointer;z-index:5'; l.onclick = logoutWeb; document.body.appendChild(l); }
   try { S = await call('state'); } catch (e) { S = { ok:false, error:'server' }; }
+  if (S && S.error === 'auth' && LOGIN && !(tg && tg.initData)) { logoutWeb(); return; }
   if (!S.ok) { app.innerHTML = '<div class="card center mt"><h2>😕</h2><p>'+esc(ERR[S.error]||S.error)+'</p><button class="btn" onclick="load()">Try again</button></div>'; return; }
   home();
   if (SPQ.get('speak') === '1' && S.speak && !window.__spd) { window.__spd = 1; speakStart(); }
