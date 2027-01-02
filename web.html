@@ -229,6 +229,7 @@ async function load() {
 }
 
 function home() {
+  PRACT = 0;
   const s = S.stats, t = S.task, r = S.todayResult;
   let todayHtml = '';
   if (!S.start) {
@@ -317,6 +318,7 @@ function home() {
     '<div class="card">' + todayHtml + '</div>' +
     bonusCard() +
     mockCard() +
+    daysCard() +
     fbCard() +
     (S.writing && S.open && (S.me.status === 'active' || S.me.status === 'trial') ? ((S.writing.done || (r && r.passed) || S.attemptsLeft <= 0) ? writeCard() : '<div class="card mt muted">🔒 <b>✍️ Writing</b>: unlocks after you finish the quiz.</div>') : '') +
     (S.admin ? adminCard() : '') +
@@ -859,6 +861,17 @@ async function speakEnd() {
   load();
 }
 
+let PRACT = 0;
+function daysCard() {
+  if (!S.dayNo || (S.me.status !== 'active' && S.me.status !== 'trial')) return '';
+  const total = S.trial ? 3 : 30; let h = '';
+  for (let d = 1; d <= total; d++) {
+    const st = d < S.dayNo ? 'past' : d === S.dayNo ? 'today' : 'lock';
+    h += '<button class="btn ' + (st === 'today' ? '' : 'ghost') + '" style="margin:4px;min-width:70px;' + (st === 'lock' ? 'opacity:.45' : '') + '" ' + (st === 'past' ? 'onclick="practiceStart(' + d + ')"' : st === 'lock' ? 'disabled' : 'onclick="window.scrollTo(0,0)"') + '>' + (st === 'lock' ? '🔒 ' : st === 'today' ? '▶ ' : '') + 'Day ' + d + '</button>';
+  }
+  return '<div class="card mt"><b>📅 All days</b><p class="muted" style="margin:6px 0">Past days are practice only (no points, no streak). Future days unlock by date.</p><div>' + h + '</div></div>';
+}
+function practiceStart(d) { PRACT = d; startQuiz(); }
 let FB = { rating: 0, join: '' };
 function fbCard() {
   if (!S.trial || S.fbDone) return '';
@@ -901,14 +914,14 @@ function confirmBox(t){ return new Promise(res => { try { tg.showConfirm(t, res)
 
 async function startQuiz() {
   app.innerHTML = '<div class="loader"><span class="ico i-' + S.task.skill + '"></span><div class="muted">Preparing questions…</div></div>';
-  PV = null; Q = await call('task');
+  PV = null; Q = await call('task', PRACT ? { day: PRACT } : {});
   if (!Q.ok) { toast(ERR[Q.error] || Q.error); return load(); }
   answers = new Array(Q.questions.length).fill(null); qi = 0; gate = !!Q.questions[0].sec;
   const sv = progLoad();
   if (sv && sv.n === Q.questions.length && sv.h === progHash()) { answers = sv.a; qi = Math.min(sv.i || 0, Q.questions.length - 1); gate = false; toast('Continuing where you stopped ▶️'); }
   renderQ();
 }
-function progKey() { let u = ''; try { u = tg.initDataUnsafe.user.id; } catch (e) {} return 'dq_prog_' + u + '_' + (S && S.today) + '_' + (S && S.dayNo); }
+function progKey() { let u = ''; try { u = tg.initDataUnsafe.user.id; } catch (e) {} return 'dq_prog_' + u + '_' + (S && S.today) + '_' + (S && S.dayNo) + '_p' + PRACT; }
 function progHash() { return String((Q.questions[0].q || '').length) + ':' + String((Q.questions[Q.questions.length - 1].q || '').length); }
 function progSave() { if (PV || !Q) return; try { localStorage.setItem(progKey(), JSON.stringify({ a: answers, i: qi, n: Q.questions.length, h: progHash() })); } catch (e) {} }
 function progLoad() { try { return JSON.parse(localStorage.getItem(progKey())); } catch (e) { return null; } }
@@ -971,12 +984,12 @@ async function next() {
   if (PV && qi === Q.questions.length - 1) return previewEnd();
   if (qi < Q.questions.length - 1) { qi++; progSave(); gate = !!(Q.questions[qi].sec && Q.questions[qi].sec !== Q.questions[qi - 1].sec); return renderQ(); }
   const b = $('#nx'); b.disabled = true; b.textContent = 'Checking…';
-  const r = await call('submit', { answers });
+  const r = PRACT ? await call('practice', { day: PRACT, answers }) : await call('submit', { answers });
   if (!r.ok) { toast(ERR[r.error] || r.error); return load(); }
   progClear();
   try { tg.HapticFeedback.notificationOccurred(r.passed ? 'success' : 'error'); } catch (e) {}
   result(r);
-  if (r.passed) celebrate('Congratulations, ' + ((S && S.me && S.me.name) || '') + '! 🎉', 'You passed the quiz (' + r.score + '/' + r.total + '). One last step: your writing.');
+  if (r.passed && !r.practice) celebrate('Congratulations, ' + ((S && S.me && S.me.name) || '') + '! 🎉', 'You passed the quiz (' + r.score + '/' + r.total + '). One last step: your writing.');
 }
 function celebrate(title, sub) {
   const ov = document.createElement('div');
@@ -1010,9 +1023,9 @@ function result(r) {
   app.innerHTML =
     '<div class="card center"><span class="ico i-' + (r.passed ? 'trophy' : 'streak') + '" style="--s:110px"></span>' +
     '<div class="score">' + r.score + '/' + r.total + '</div>' +
-    '<h2>' + (r.passed ? 'Great! Today\'s task is done 🎉' : 'Not passed this time') + '</h2>' +
-    '<p class="muted">' + (r.passed ? 'Your streak goes on. See you tomorrow!' : (r.attemptsLeft > 0 ? 'You have ' + r.attemptsLeft + ' more attempt(s). Rethink your wrong answers.' : 'No attempts left. Be sure to do it tomorrow!')) + '</p>' +
-    (!r.passed && r.attemptsLeft > 0 ? '<button class="btn" onclick="startQuiz()">Try again</button> ' : '') +
+    '<h2>' + (r.practice ? 'Practice · Day ' + r.day : (r.passed ? 'Great! Today\'s task is done 🎉' : 'Not passed this time')) + '</h2>' +
+    '<p class="muted">' + (r.practice ? 'Practice only: no points and no streak for past days.' : r.passed ? 'Your streak goes on. See you tomorrow!' : (r.attemptsLeft > 0 ? 'You have ' + r.attemptsLeft + ' more attempt(s). Rethink your wrong answers.' : 'No attempts left. Be sure to do it tomorrow!')) + '</p>' +
+    (r.practice ? '<button class="btn" onclick="practiceStart(' + r.day + ')">Practice again</button> ' : (!r.passed && r.attemptsLeft > 0 ? '<button class="btn" onclick="startQuiz()">Try again</button> ' : '')) +
     '<button class="btn ghost" onclick="load()">Home</button></div>' +
     '<div class="card mt"><h3>Answer review</h3>' + rev + '</div>';
 }
